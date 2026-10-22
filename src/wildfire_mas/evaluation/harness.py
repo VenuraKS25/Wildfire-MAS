@@ -65,9 +65,14 @@ async def task_planner(item: dict, c: Ctx) -> dict:
     if not record and item.get("modality") and "general" not in str(item["modality"]).lower():
         record = f"(a selected {item['modality']} record)"   # as in ffonto-v2's routing evaluation
     out = await p.classify(Request(item["question"], record=record))
-    r = {"pred_intent": out["intent"], "gold_intent": gold_intent, "pred_cq": out.get("cq"), "gold_cq": gold_cq,
+    ex_cqs = [e.get("cq") for e in out.get("_examples", [])]
+    r = {"id": item.get("id"), "question": item["question"], "group": item.get("source"),
+         "pred_intent": out["intent"], "gold_intent": gold_intent, "pred_cq": out.get("cq"), "gold_cq": gold_cq,
          "intent_correct": out["intent"] == gold_intent, "valid_json": out["_source"] == "llm",
-         "source": out["_source"]}
+         "source": out["_source"], "example_cqs": ex_cqs, "n_examples": len(ex_cqs)}
+    if gold_cq:   # structural overlap: was the gold CQ among the retrieved examples' labels?
+        r["gold_cq_in_examples"] = gold_cq in ex_cqs
+        r["gold_cq_top1_example"] = bool(ex_cqs) and ex_cqs[0] == gold_cq
     if gold_cq:
         r["cq_correct"] = out.get("cq") == gold_cq
     # route as in ffonto-v2 stage 1: KG vs general knowledge
@@ -86,7 +91,7 @@ async def task_sparql(item: dict, c: Ctx) -> dict:
         SELECT DISTINCT ?t ?type WHERE {{ GRAPH <{c.s.graph('ontology')}> {{ ?t a ?type FILTER(isIRI(?t)) }} }} LIMIT 400""")
     vocab = "\n".join(f"{r['t']} ({r['type']})" for r in terms.get("rows", []))
     ns = c.s.ns
-    user = (f"Prefixes: ffo: <{ns['ffo']}> ffv: <{ns['ffv']}>\nTerms:\n{vocab}\n\n"
+    user = (f"Prefixes: ffonto: <{ns['ffo']}> ffontov: <{ns['ffv']}>\nTerms:\n{vocab}\n\n"
             f"Selected record: {item.get('record') or 'none'}\nQuestion: {item['question']}")
     repaired = False
     try:
@@ -294,7 +299,7 @@ def preflight(llm: LLMClient, slot: str) -> str | None:
 
 
 METRICS = {
-    "planner": ["intent_correct", "cq_correct", "route_correct", "valid_json"],
+    "planner": ["intent_correct", "cq_correct", "route_correct", "valid_json", "gold_cq_in_examples"],
     "sparql": ["exec_correct", "valid", "repaired"],
     "synthesizer": ["grounded_rate", "hazard_recall", "valid_json", "unsupported_numbers", "verifier_problems"],
     "verifier": ["grounded_rate", "hazard_recall", "valid_json"],
@@ -374,6 +379,21 @@ def _f(v) -> str:
     return f"{v:.3f}" if isinstance(v, float) else str(v)
 
 
+def apply_planner_options(settings: Settings, dataset: str | None, example_pool: str = "all",
+                          k: int | None = None, hints: int | None = None) -> None:
+    """Planner settings for an evaluation run (the YAML stays untouched)."""
+    fv = settings.raw.setdefault("ffonto_v2", {})
+    if example_pool == "dev":
+        if not dataset:
+            raise SystemExit("--example-pool dev needs the golden dataset (its dev split is the pool)")
+        fv["example_pool_file"] = str(Path(dataset).resolve())
+        fv["example_pool_split"] = "dev"
+    if k is not None:
+        fv["n_examples"] = k
+    if hints is not None:
+        fv["n_hints"] = hints
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="wfmas-eval")
     ap.add_argument("--slot", required=True, choices=sorted(TASKS))
@@ -386,8 +406,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--split", choices=["dev", "test", "all"], default="all",
                     help="golden sets: evaluate only this split")
+    ap.add_argument("--example-pool", choices=["all", "dev"], default="all",
+                    help="planner few-shot pool: all = every labelled question except the item itself "
+                         "(leave-one-out); dev = only dev-split questions of --dataset (strict hold-out)")
+    ap.add_argument("--k", type=int, help="planner few-shot examples (retrieval depth; default 8)")
+    ap.add_argument("--hints", type=int, help="CQ hints passed to text-to-SPARQL (default 3)")
+    ap.add_argument("--tag", help="extra label for the run folder, e.g. k5 or split-s2")
     a = ap.parse_args(argv)
     s = load_settings()
+    apply_planner_options(s, a.dataset, a.example_pool, a.k, a.hints)
     if a.models:
         models = [{"provider": a.provider, "model": m.strip()} for m in a.models.split(",")]
     else:
@@ -397,7 +424,15 @@ def main(argv: list[str] | None = None) -> int:
         items = [i for i in items if i.get("split", a.split) == a.split]
     if a.limit:
         items = items[: a.limit]
-    res = asyncio.run(run_sweep(s, a.slot, models, items, a.repeats))
+    tag = "_".join(x for x in [a.tag, f"pool-{a.example_pool}" if a.example_pool != "all" else "",
+                               f"k{a.k}" if a.k is not None else ""] if x)
+    out_dir = s.root / s.get("paths.runs_dir", "runs") / f"{datetime.now():%Y%m%d_%H%M%S}_{a.slot}" \
+        f"{('_' + tag) if tag else ''}"
+    res = asyncio.run(run_sweep(s, a.slot, models, items, a.repeats, out_dir=out_dir))
+    (out_dir / "run.json").write_text(json.dumps({
+        "slot": a.slot, "dataset": a.dataset, "split": a.split, "example_pool": a.example_pool,
+        "k": s.get("ffonto_v2.n_examples", 8), "hints": s.get("ffonto_v2.n_hints", 3), "n_items": len(items),
+        "models": [m["model"] for m in models]}, indent=2))
     print((Path(res["out_dir"]) / "summary.md").read_text())
     print(f"results in {res['out_dir']}")
     return 0

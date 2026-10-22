@@ -1,0 +1,2 @@
+model,n,errors,intent_correct_mean,cq_correct_mean,route_correct_mean,valid_json_mean,gold_cq_in_examples_mean,correct_mean,intent_correct_ci95,cq_correct_ci95,route_correct_ci95,valid_json_ci95,gold_cq_in_examples_ci95,correct_ci95,latency_p50,latency_p95,tokens_per_item
+qwen2.5:14b,701,0,0.923,0.675,0.970,1.000,0.826,0.762,"[0.902, 0.942]","[0.634, 0.716]","[0.957, 0.981]","[1.000, 1.000]","[0.791, 0.861]","[0.730, 0.793]",1.174,1.299,2532.354

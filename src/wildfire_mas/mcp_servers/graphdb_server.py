@@ -42,6 +42,12 @@ async def text2sparql(question: str, record: str | None = None, hints: list[str]
 
 
 @server.tool()
+async def schema_catalog() -> dict:
+    """Compact cards of the schema, SKOS concepts and tested queries (for the compact text-to-SPARQL fallback)."""
+    return await in_thread(_tk.kg_schema_catalog)
+
+
+@server.tool()
 async def register_site(label: str, lat: float, lon: float) -> dict:
     """Register a query location as a Site in the live graph (the only site-level write)."""
     return await in_thread(_tk.kg_register_site, label=label, lat=lat, lon=lon)

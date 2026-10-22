@@ -1,0 +1,302 @@
+id,system,question,reference,answer,judge_grade,human_grade
+B-Q0976,mas,Are any of the heat detections near Hambantota not wildfires?,Yes: some detections are not wildfires (persistent static source).,"**Answer**
+Yes, one of the heat detections near Hambantota is not a wildfire.
+
+**Situation**
+There are 5 thermal detections within 10 km of Hambantota, with 4 classified as likely vegetation fires and 1 as a persistent static source.
+
+**Fire danger**
+The fire danger level is High; raised to Very High by the nearby fire.
+
+**Hazards**
+Nearby active fire: 4 likely vegetation-fire hotspot(s) within 10 km of the query location, closest 6.2 km away. Elevated danger near an active fire: FWI 29.2 (High) on 2026-10-21T00:00:00Z at the query location with an active fire 6.2 km away.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Data gaps**
+No data gaps.",correct,
+B-Q0664,single_agent,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,The satellite data does not contradict the image according to the available information.,wrong,
+B-Q0308,llm_only,How many likely wildfire detections are within 10 km of Kandy?,5 likely wildfire detection(s) within 10 km of Kandy.,"I don't have access to live satellite data, weather data, or current databases, so I cannot provide the exact number of likely wildfire detections within 10 km of Kandy. To answer this question accurately, you would need to consult real-time wildfire detection systems or local reports near Kandy, Sri Lanka.",wrong,
+B-Q0476,llm_only,"What hazards should crews at Ella expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","To provide specific advice for crews at Ella regarding wildfire hazards, I would need to know the current situation, such as the location of Ella, the proximity to the wildfire, and the local environmental conditions. However, I can provide general guidance on common hazards and precautions that wildfire crews typically face and should take:
+
+### Hazards:
+1. **Flames and Heat**: Direct exposure to flames and radiant heat can cause severe burns and smoke inhalation.
+2. **Smoke and Ash**: Smoke inhalation can lead to respiratory issues, and ash can irritate the eyes and skin.
+3. **Falling Debris**: Trees and branches can fall due to the fire's heat and wind, posing a risk of injury.
+4. **Flashovers and Crown Fires**: Rapidly spreading fires can occur, especially in dry and windy conditions.
+5. **Terrain Hazards**: Steep terrain can make firefighting difficult and dangerous.
+6. **Wildlife**: Animals displaced by the fire can become aggressive and pose a threat.
+
+### Precautions and Actions:
+1. **Stay Informed**: Keep up-to-date with fire behavior and weather forecasts.
+2. **Wear Protective Gear**: Use fire-resistant clothing, gloves, helmets, and masks to protect against heat, smoke, and debris.
+3. **Establish Safe Zones**: Identify and prepare safe areas where crews can retreat if necessary.
+4. **Communicate Effectively**: Maintain clear communication with other crew members and command centers.
+5. **Follow Evacuation Plans**: Know and practice evacuation routes and procedures.
+6. **Stay Hydrated and Rested**: Extreme conditions can be physically demanding, so it's crucial to stay hydrated and take breaks when needed.
+7. **Use Tools Safely**: Ensure that all firefighting tools and equipment are used correctly and safely.
+8. **Monitor Health**: Be aware of signs of heat exhaustion, smoke inhalation, and other health issues.
+
+For specific advice tailored to the Ella location, it would be best to consult local fire authorities or incident command for the most accurate and relevant information.",partial,
+B-Q0856,llm_only,"What hazards should crews at Athens expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","To provide specific advice for wildfire crews in Athens, I would need more information about the current conditions and the specific wildfire situation. However, I can provide general guidance on hazards and precautions that are typically relevant for wildfire crews:
+
+### Hazards to Expect:
+1. **Extreme Heat and Smoke**: Wildfires can generate intense heat and significant amounts of smoke, which can cause heat exhaustion, heat stroke, and respiratory issues.
+2. **Flames and Embers**: Direct exposure to flames and embers can cause burns and other injuries.
+3. **Falling Debris**: Trees and other vegetation can fall due to the fire's intensity or wind, posing a risk to personnel.
+4. **Low Visibility**: Smoke and dust can severely reduce visibility, making it difficult to navigate and identify hazards.
+5. **Structural Collapse**: Buildings and other structures can collapse due to the heat and fire, posing a risk to those inside and nearby.
+6. **Wildlife**: Animals may be displaced by the fire and could be aggressive or unpredictable.
+
+### Precautions and Actions:
+1. **Personal Protective Equipment (PPE)**: Ensure that all crew members are equipped with appropriate PPE, including fire-resistant clothing, gloves, hard hats, and breathing apparatus if necessary.
+2. **Communication**: Maintain clear and constant communication within the team and with command centers.
+3. **Safety Zones**: Identify and establish safety zones where crew members can retreat if conditions become too dangerous.
+4. **Health Monitoring**: Regularly monitor the health and well-being of crew members, especially for signs of heat-related illnesses and smoke inhalation.
+5. **Fire Behavior Monitoring**: Continuously monitor the behavior of the fire, including its direction, speed, and intensity, to anticipate and respond to changes.
+6. **Evacuation Plans**: Have clear evacuation plans in place and ensure all crew members are aware of them.
+7. **Water and Rest**: Ensure that crew members have access to water and rest areas to prevent dehydration and exhaustion.
+8. **Wildlife Awareness**: Be cautious of wildlife that may be in the area due to the fire.
+
+For specific advice tailored to the situation in Athens, it would be best to consult local fire authorities and emergency services who have the most up-to-date information and resources.",wrong,
+B-Q0090,mas,What is the fire danger level at Kelowna today?,The fire danger class today is low.,"**Hazards** nearby active fire: 2 likely vegetation-fire hotspot(s) within 10 km of query location: 49.8880, -119.4960; closest 1.7 km, detected 2026-10-22 01:46 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+The fire danger level at Kelowna today is Low.",correct,
+B-Q0749,plain_rag,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"The context does not provide enough information to determine if the satellite data contradicts the image. The satellite data indicates a hotspot likely to be a vegetation fire, but there is no specific information about what the image shows to compare directly.",wrong,
+B-Q0297,mas,Is the fire near Kurunegala spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Hazards** nearby active fire: 4 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4863, 80.3623; closest 4.6 km, detected 2026-10-22 00:36 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire near Kurunegala is spreading.",correct,
+B-Q1067,single_agent,How dangerous is the fire weather at the moment?,The question gives no location: the system should ask for one or report it as missing.,"The geocoding requests for both ""San Francisco"" and ""Los Angeles"" did not return any results, and the Fire Weather Index (FWI) request failed due to missing latitude and longitude parameters. To accurately assess the fire weather danger, we need to specify a location. Please provide a specific location for which you would like to know the fire weather danger level.",correct,
+B-Q0853,llm_only,How many likely wildfire detections are within 10 km of Athens?,1 likely wildfire detection(s) within 10 km of Athens.,"I don't have access to live satellite data, weather data, or current databases, so I cannot provide the exact number of likely wildfire detections within 10 km of Athens. To answer this question accurately, real-time or recent data would be required.",wrong,
+B-Q0705,plain_rag,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"The satellite data does not directly contradict the image, as there is a hotspot detected within 10 km of the image's center, which suggests the presence of a fire that could be depicted in the image. However, the nuances in how different satellite platforms detect fires mean that the image and satellite data might present slightly different pictures due to varying observation conditions and resolutions.",wrong,
+B-Q0638,single_agent,How far is the nearest wildfire from Ella?,The nearest likely wildfire is about 5.0 km from Ella.,The nearest wildfire to Ella is approximately 5.02 km away.,correct,
+B-Q0375,single_agent,Is the fire near Monaragala spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","There are no live fire events near Monaragala that are currently spreading according to the available data. However, there are recent thermal anomalies detected within 50km of Monaragala that are likely wildfires.",wrong,
+B-Q0309,plain_rag,Is the fire near Kandy spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).",The context does not provide information about a fire near Kandy or its spreading status.,wrong,
+B-Q0878,llm_only,Are any of the heat detections near Kurunegala not wildfires?,"Yes: some detections are not wildfires (low confidence, persistent static source).","Without access to current data or specific details about heat detections near Kurunegala, I cannot determine if any of the heat detections are not wildfires. Heat detections could be caused by various factors such as industrial activities, power plants, or other human-made sources, or even natural phenomena. To accurately assess the situation, I would need up-to-date information and data specific to the area.",wrong,
+B-Q0822,mas,Are any of the heat detections near Polonnaruwa not wildfires?,"Yes: some detections are not wildfires (low confidence, persistent static source).","**Answer**
+Yes, there are heat detections near Polonnaruwa that are not wildfires.",correct,
+B-Q0863,mas,Are there any active wildfires near Kelowna right now?,Yes: at least one likely wildfire is within 10 km of Kelowna.,"**Answer**
+Yes, there are active wildfires near Kelowna.",correct,
+B-Q0558,single_agent,Is the fire danger at Kandy rising over the last five days?,Fire danger has been falling.,"The fire danger at Kandy, as measured by the Fire Weather Index (FWI), is not rising over the last five days. The FWI values have fluctuated but are generally decreasing from 62.3 on 2026-10-17 to 42.7 on 2026-10-21. The danger level remains 'Very High' but is trending downwards.",correct,
+B-Q0288,mas,Are there any active wildfires near Monaragala right now?,Yes: at least one likely wildfire is within 10 km of Monaragala.,"**Answer**
+Yes, there are active wildfires near Monaragala right now.",correct,
+B-Q0483,llm_only,How many likely wildfire detections are within 10 km of Canberra?,1 likely wildfire detection(s) within 10 km of Canberra.,"I don't have access to live satellite data, weather data, or current databases, so I cannot provide the exact number of likely wildfire detections within 10 km of Canberra at this moment. To answer this question accurately, I would need up-to-date information on current wildfire activity and locations.",wrong,
+B-Q0427,llm_only,What is the fire danger level at Ratnapura today?,The fire danger class today is moderate.,"I don't have access to real-time or current data, including weather conditions or fire danger levels for specific locations like Ratnapura. To get the fire danger level for Ratnapura today, you would need to check the latest reports from local authorities or firefighting services in Sri Lanka.",no_answer,
+B-Q0020,plain_rag,Are there any active wildfires near Kruger Park right now?,Yes: at least one likely wildfire is within 10 km of Kruger Park.,"Yes, there is an active wildfire near Kruger Park right now, indicated by a satellite hotspot detected within the last day.",correct,
+B-Q0681,plain_rag,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"The context does not provide enough information to determine if the satellite data contradicts the image. The satellite data indicates a hotspot likely to be a vegetation fire, but there is no specific information about what the image shows to compare directly.",wrong,
+B-Q0512,single_agent,How many likely wildfire detections are within 10 km of Kandy?,1 likely wildfire detection(s) within 10 km of Kandy.,There is 1 likely wildfire detection within 10 km of Kandy.,correct,
+B-Q0854,llm_only,Are any of the heat detections near Athens not wildfires?,"Yes: some detections are not wildfires (low confidence, static land source).","Without access to current data or specific details about heat detections near Athens, I cannot provide information on whether these detections are wildfires or other sources of heat. Heat detections could be caused by various factors such as industrial activities, power plants, or urban heat islands, among others. To accurately determine if the heat detections are wildfires, up-to-date and specific information would be required.",wrong,
+B-Q0089,llm_only,How many likely wildfire detections are within 10 km of Kelowna?,2 likely wildfire detection(s) within 10 km of Kelowna.,"I don't have access to live satellite data, weather data, or current databases, so I cannot provide the exact number of likely wildfire detections within 10 km of Kelowna. To answer this question accurately, you would need to consult real-time wildfire detection systems or local fire department reports.",wrong,
+B-Q1042,mas,Are any of the heat detections near Badulla not wildfires?,Yes: some detections are not wildfires (persistent static source).,"**Answer**
+Yes, there is one heat detection near Badulla that is not a wildfire; it is classified as a persistent static source.",correct,
+B-Q0084,single_agent,What is the fire danger level at Kurunegala today?,The fire danger class today is low.,"The fire danger level at Kurunegala today is Low, with a Fire Weather Index (FWI) of 8.5.",correct,
+B-Q0532,plain_rag,Has the fire danger near Ella been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"The context indicates there is a satellite hotspot near Ella, suggesting a nearby fire, and the fire danger is high. However, the context does not explicitly state that the fire danger has been raised because of this nearby fire.",wrong,
+B-Q0283,plain_rag,How far is the nearest wildfire from Polonnaruwa?,The nearest likely wildfire is about 6.0 km from Polonnaruwa.,"The nearest wildfire hotspot to Polonnaruwa is approximately 19.5 km away, based on the closest hotspot coordinates provided. However, Polonnaruwa's exact coordinates are not given, so this distance is an estimate assuming Polonnaruwa is within the area covered by the given latitude and longitude range.",wrong,
+B-Q0607,llm_only,Is the fire danger at Hambantota rising over the last five days?,Fire danger has been falling.,"I don't have access to current or historical fire danger data for Hambantota or any other location. Without specific data, I cannot determine if the fire danger in Hambantota has been rising over the last five days. To answer this question accurately, you would need to consult local fire danger reports or environmental data sources for the region.",no_answer,
+B-Q1046,llm_only,Are any of the heat detections near Ratnapura not wildfires?,Yes: some detections are not wildfires (volcanic).,"Without access to current data or specific details about heat detections near Ratnapura, I cannot provide information on whether these detections are wildfires or other sources of heat. Heat detections could be caused by various factors such as industrial activities, power plants, or other human-made sources. To accurately determine if the heat detections are wildfires or not, up-to-date and localized information would be required.",wrong,
+B-Q0249,mas,Is the fire near Ratnapura spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Hazards** nearby active fire: 3 likely vegetation-fire hotspot(s) within 10 km of query location: 6.6828, 80.3992; closest 5.8 km, detected 2026-10-22 02:45 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire near Ratnapura is spreading.",correct,
+B-Q0498,single_agent,Is the fire danger at Anuradhapura rising over the last five days?,Fire danger has been rising.,"The Fire Weather Index (FWI) at Anuradhapura has been rising over the last five days. The FWI values for the past five days are as follows: 2.9, 2.2, 7.5, 15.3, and 16.4. This indicates an increasing trend in fire danger.",correct,
+B-Q0764,mas,Are any of the heat detections near Polonnaruwa not wildfires?,Yes: some detections are not wildfires (static land source).,"**Answer**
+Yes, there is one thermal anomaly that is not a wildfire.
+
+**Situation**
+There are 3 thermal detections within 10 km of Polonnaruwa, with 2 classified as likely vegetation fires and 1 as a static land source.
+
+**Fire danger**
+The fire danger level is Very High, rising over the last 5 days.
+
+**Hazards**
+Nearby active fire: 2 likely vegetation-fire hotspots within 10 km; closest 6.5 km. Elevated danger near active fire: FWI 43.3 (Very High) with an active fire 6.5 km away; danger raised to Extreme.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Data gaps**
+No data gaps.
+
+**Additional information**
+One thermal anomaly is classified as a static land source and is not a wildfire.",correct,
+B-Q0681,llm_only,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"I don't have access to any current satellite data or the image you're referring to, so I can't compare them to determine if there's a contradiction. Could you provide more details or describe the image and what aspects of the satellite data you're comparing it to?",wrong,
+B-Q0400,plain_rag,Has the fire danger near Sigiriya been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"The fire danger near Sigiriya has been assessed as high due to today's fire weather conditions, and there is a nearby satellite hotspot indicating a likely vegetation fire within 10 km. However, there is no information to suggest that the fire danger has been specifically raised because of a nearby fire.",wrong,
+B-Q0289,mas,How far is the nearest wildfire from Monaragala?,The nearest likely wildfire is about 5.7 km from Monaragala.,"**Answer**
+The nearest wildfire is 5.7 km away from Monaragala.",correct,
+B-Q0748,mas,Are there any active wildfires near Monaragala right now?,No likely wildfire is detected within 10 km of Monaragala.,"**Answer**
+Yes, there is one active wildfire near Monaragala right now.",wrong,
+B-Q1066,mas,Is it safe to send a crew out there now?,The question gives no location: the system should ask for one or report it as missing.,"**Clarification**
+Which location do you mean? The question names no place, site, coordinates or selected record, so I cannot check live fires, fire weather or hazards yet. Please give a place name or coordinates, or select a record.",correct,
+B-Q0359,single_agent,"What hazards should crews at Anuradhapura expect, and what should they do?","Hazards: an active fire nearby, a spreading fire, with matching actions.","Crews at Anuradhapura should be aware of potential wildfire hazards based on recent hotspot detections within a 50 km radius. Two hotspots categorized as likely vegetation fires have been detected within the last few days, with FRP values of 105.9 MW and 39.1 MW. No current live weather records or fire events are affecting the site directly, but the possibility of new fires starting or existing fires spreading due to favorable conditions cannot be ruled out. Crews should monitor the situation closely and be prepared to take action to mitigate fire risks, such as increasing patrols and readiness levels in areas near the detected hotspots.",wrong,
+B-Q0139,single_agent,Are there any active wildfires near Sigiriya right now?,Yes: at least one likely wildfire is within 10 km of Sigiriya.,"There are two active wildfires near Sigiriya right now. One is located at latitude 7.945811, longitude 80.676539, and the other at latitude 7.971299, longitude 80.864242. Both were detected within the last 24 hours and are classified as likely vegetation fires with a confidence level of 0.6. The first hotspot has a FRP (Fire Radiative Power) of 40.1 MW, while the second has a lower FRP of 4.0 MW. These hotspots are approximately 9.28 km and 11.59 km from Sigiriya, respectively.",correct,
+B-Q0103,mas,What is the fire danger level at Ratnapura today?,The fire danger class today is low.,"**Answer**
+The fire danger level at Ratnapura today is Low.",correct,
+B-Q0986,llm_only,Are any of the heat detections near Polonnaruwa not wildfires?,Yes: some detections are not wildfires (persistent static source).,"Without access to current data or specific details about heat detections near Polonnaruwa, I cannot determine if any of the heat detections are not wildfires. Heat detections could be caused by various factors such as industrial activities, agricultural burning, or other human activities, not just wildfires. To provide a definitive answer, I would need up-to-date information and context about the specific heat detections in question.",wrong,
+B-Q0303,plain_rag,Is the fire near Badulla spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).",The context does not provide information about a fire near Badulla or its spreading status.,wrong,
+B-Q0363,single_agent,Is the fire near Knuckles Range spreading?,No: there is no evidence that the fire is spreading.,There are no active fire events near Knuckles Range that are spreading according to the available data.,correct,
+B-Q0072,mas,How far is the nearest wildfire from Kandy?,The nearest likely wildfire is about 7.0 km from Kandy.,"**Answer**
+The nearest wildfire is 7.0 km away from Kandy.",correct,
+B-Q0116,plain_rag,Are there any active wildfires near Kandy right now?,No likely wildfire is detected within 10 km of Kandy.,"No, there are no active wildfires near Kandy right now, as indicated by the absence of satellite hotspots within the last day.",correct,
+B-Q0800,llm_only,Are any of the heat detections near Polonnaruwa not wildfires?,"Yes: some detections are not wildfires (persistent static source, static land source).","Without access to current data or specific details about heat detections near Polonnaruwa, I cannot determine if any of the heat detections are not wildfires. Heat detections could be caused by various factors such as industrial activities, agricultural burning, or other human activities, not just wildfires. To provide a definitive answer, I would need up-to-date information and context about the specific heat detections in question.",wrong,
+B-Q0072,llm_only,How far is the nearest wildfire from Kandy?,The nearest likely wildfire is about 7.0 km from Kandy.,"I don't have access to live satellite data or current weather conditions, which means I can't provide real-time information about the location of wildfires. To answer your question accurately, I would need up-to-date information about the nearest wildfire to Kandy, Sri Lanka. Without this data, I cannot determine the distance of the nearest wildfire from Kandy.",wrong,
+B-Q0854,single_agent,Are any of the heat detections near Athens not wildfires?,"Yes: some detections are not wildfires (low confidence, static land source).",There are 2 heat detections near Athens that are not wildfires: one is a low-confidence detection and another is a static land heat source.,correct,
+B-Q0724,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict the image.
+
+**Situation**
+There is one likely vegetation fire within 10 km of the location, detected by satellite on 2026-10-21 at 12:12 UTC.
+
+**Fire danger**
+The fire danger class is Low based on the Fire Weather Index (FWI) of 8.0 on 2026-10-21.
+
+**Hazards**
+There is a nearby active fire, 2.1 km away, with recommended actions to monitor the fire front, prepare evacuation routes, and alert crews in the area.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Data gaps**
+No evidence in the knowledge graph indicates that satellite evidence disagrees with the selected image about fire.",correct,
+B-Q0674,llm_only,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"I don't have access to any current satellite data or the image you're referring to, so I can't compare them to determine if there's a contradiction. Could you provide more details or describe the image and what aspects of the satellite data you're comparing it to?",wrong,
+B-Q0369,plain_rag,Is the fire near Ratnapura spreading?,No: there is no evidence that the fire is spreading.,The context does not provide information about a fire near Ratnapura or whether it is spreading.,wrong,
+B-Q0049,llm_only,How many likely wildfire detections are within 10 km of Knuckles Range?,1 likely wildfire detection(s) within 10 km of Knuckles Range.,"I don't have access to live satellite data, weather data, or current databases, so I cannot provide the exact number of likely wildfire detections within 10 km of the Knuckles Range. To answer this question accurately, you would need to consult real-time or recent wildfire detection data specific to that area.",wrong,
+B-Q0679,single_agent,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,The satellite data does not contradict the image. There are no conflicting reports or hazards identified for the given image record.,correct,
+B-Q0722,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+The satellite data does not contradict the image, as there is a likely vegetation fire within 10 km of the image location.
+
+**Situation**
+There is one likely vegetation fire detected within 10 km of the image location, 1.1 km away, with a fire radiative power of 29.6 MW.",correct,
+B-Q0954,plain_rag,Are any of the heat detections near Kandy not wildfires?,"Yes: some detections are not wildfires (low confidence, static land source).","Yes, one of the heat detections near Kandy is not likely to be a wildfire; it is categorized as a ""static_land_source"".",correct,
+B-Q1046,mas,Are any of the heat detections near Ratnapura not wildfires?,Yes: some detections are not wildfires (volcanic).,"**Answer**
+Yes, there are 2 heat detections near Ratnapura that are not wildfires, they are volcanic.
+
+**Situation**
+There are 2 thermal detections within 50 km of Ratnapura, both classified as volcanic.
+
+**Fire danger**
+Today's fire danger class is Extreme.
+
+**Hazards**
+No SAFETY-CRITICAL hazards are present.",correct,
+B-Q0739,single_agent,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,The satellite data does not contradict the image according to the available information.,wrong,
+B-Q0747,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict the image.
+
+**Situation**
+There is one likely vegetation fire within 10 km of the location, detected at 6.930, 80.398 on 2026-10-22 03:55 UTC.
+
+**Fire danger**
+Today's fire danger class is Low based on the Fire Weather Index.
+
+**Hazards**
+There is a nearby active fire, and the recommended actions are to monitor the fire front, prepare evacuation routes, and alert crews in the area.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Data gaps**
+No evidence in the knowledge graph indicates that satellite evidence disagrees with the selected image.",correct,
+B-Q0033,llm_only,How far is the nearest wildfire from Kandy?,The nearest likely wildfire is about 7.5 km from Kandy.,"I don't have access to live satellite data or current weather conditions, which means I can't provide real-time information about the location of wildfires. To answer your question accurately, I would need up-to-date information about the nearest wildfire to Kandy, Sri Lanka. Without this data, I cannot determine the distance of the nearest wildfire from Kandy.",wrong,
+B-Q0033,plain_rag,How far is the nearest wildfire from Kandy?,The nearest likely wildfire is about 7.5 km from Kandy.,"The nearest wildfire hotspot to Kandy (assuming Kandy's coordinates are approximately 80.6337, 7.2906) is about 12.4 km away, based on the closest hotspot at latitude 7.22973, longitude 80.684401.",wrong,
+B-Q1023,plain_rag,What is the fire danger level at Nuwara Eliya today?,The fire danger class today is high.,The fire danger level at Nuwara Eliya today is High.,correct,
+B-Q0443,llm_only,How far is the nearest wildfire from Anuradhapura?,The nearest likely wildfire is about 2.6 km from Anuradhapura.,"I don't have access to real-time or current data about the location or status of wildfires. To answer your question accurately, I would need up-to-date information on the nearest wildfire to Anuradhapura, Sri Lanka. Without such data, I cannot provide the distance to the nearest wildfire.",wrong,
+B-Q0374,plain_rag,How many likely wildfire detections are within 10 km of Monaragala?,4 likely wildfire detection(s) within 10 km of Monaragala.,4,correct,
+B-Q0976,llm_only,Are any of the heat detections near Hambantota not wildfires?,Yes: some detections are not wildfires (persistent static source).,"Without access to current data or specific details about heat detections near Hambantota, I cannot determine if any of the heat detections are not wildfires. Heat detections could be caused by various factors such as industrial activities, power plants, or other non-wildfire sources. To provide a definitive answer, I would need up-to-date information and context about the specific heat detections in question.",wrong,
+B-Q0027,single_agent,How many likely wildfire detections are within 10 km of Sigiriya?,1 likely wildfire detection(s) within 10 km of Sigiriya.,There is 1 likely wildfire detection within 10 km of Sigiriya.,correct,
+B-Q0736,single_agent,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,The satellite data does not contradict the image. There are no conflicting reports or hazards identified for the given image record.,wrong,
+B-Q0664,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Answer**
+No, the satellite data does not contradict what the image shows.",wrong,
+B-Q0661,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Answer**
+The satellite data does not contradict the image.
+
+**Situation**
+There is one likely vegetation fire hotspot within 10 km of the image location, detected 0.7 km away.
+
+**Fire danger**
+The fire danger class is Low based on the Fire Weather Index.
+
+**Hazards**
+There is a nearby active fire, and the recommended actions are to monitor the fire front, prepare evacuation routes, and alert crews in the area.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Data gaps**
+No evidence is available to determine if the score exceeds its threshold for the image.",wrong,
+B-Q0579,single_agent,Is the fire danger at Polonnaruwa rising over the last five days?,Fire danger has been falling.,"The Fire Weather Index (FWI) at Polonnaruwa has decreased over the last five days. On October 17th, the FWI was 61.3, and it dropped to 28.8 on October 21st. Therefore, the fire danger is not rising but rather decreasing.",correct,
+B-Q0749,llm_only,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"I don't have access to any current satellite data or the image you're referring to, so I can't compare them to determine if there's a contradiction. Could you provide more details or describe the image and what aspects of the satellite data you're comparing it to?",no_answer,
+B-Q0024,llm_only,"What hazards should crews at Kruger Park expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","I don't have specific information about current conditions or hazards at Kruger Park. However, in general, wildfire crews in a park like Kruger (which is in South Africa) should be prepared for several common hazards:
+
+1. **Extreme Heat and Sun Exposure**: Crews should wear appropriate protective clothing, including long sleeves and pants, and use sunscreen and hats to protect against sunburn and heat exhaustion.
+
+2. **Smoke Inhalation**: Wildfires produce heavy smoke that can cause respiratory issues. Crews should use respirators or masks to filter out smoke particles.
+
+3. **Flames and Embers**: Direct contact with flames and embers can cause burns. Crews should maintain a safe distance from the fire front and use water or fire retardants to create a buffer zone.
+
+4. **Terrain Hazards**: Kruger Park has varied terrain, including steep hills and dense vegetation, which can make firefighting difficult and dangerous. Crews should be aware of their surroundings and use equipment like firebreaks and bulldozers to manage the terrain.
+
+5. **Wildlife**: The park is home to various wildlife, some of which may be displaced by the fire or become aggressive. Crews should be trained in wildlife safety protocols and carry necessary deterrents.
+
+6. **Communication Challenges**: Remote areas may have poor communication infrastructure. Crews should have reliable communication devices and backup plans for maintaining contact.
+
+7. **Water Supply**: Ensuring a steady supply of water is crucial for firefighting. Crews should have access to water sources or portable water tanks.
+
+8. **Fatigue**: Long hours and high-stress conditions can lead to fatigue. Crews should rotate shifts and ensure adequate rest.
+
+For specific advice, it would be best to consult local fire management authorities or park rangers who have detailed knowledge of the current conditions and hazards in Kruger Park.",wrong,
+B-Q0087,plain_rag,Are there any active wildfires near Kelowna right now?,Yes: at least one likely wildfire is within 10 km of Kelowna.,"Yes, there are active wildfires near Kelowna right now, indicated by satellite hotspots within 10 km of the area.",correct,
+B-Q0436,mas,How far is the nearest wildfire from Kurunegala?,The nearest likely wildfire is about 5.3 km from Kurunegala.,"**Hazards** elevated danger near active fire: FWI 60.8 (Extreme) on 2026-10-21T00:00:00Z at query location: 7.4863, 80.3623 with an active fire 5.3 km away; danger raised to Extreme. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+The nearest wildfire is 5.3 km away from Kurunegala.",correct,
+B-Q0905,llm_only,Are there any active wildfires near Ella right now?,No likely wildfire is detected within 10 km of Ella.,"I don't have access to real-time data or current satellite information, so I cannot provide information about active wildfires near Ella at this moment. To get the most accurate and up-to-date information, you should check local news sources, fire department updates, or official wildfire tracking websites for the area around Ella.",wrong,
+B-Q0473,plain_rag,What is the fire danger level at Ella today?,The fire danger class today is very high.,The fire danger level at Ella today is VeryHigh.,correct,
+B-Q0005,llm_only,"What hazards should crews at Hambantota expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","To provide specific advice for crews at Hambantota, I would need more information about the current situation, such as whether there is an active wildfire threat or other environmental hazards in the area. Hambantota is a city in Sri Lanka, and the hazards and necessary precautions can vary widely depending on the context.
+
+However, I can provide general guidance on common hazards that wildfire crews might face and some general safety measures:
+
+1. **Wildfire Hazards:**
+   - **Smoke Inhalation:** Smoke from wildfires can contain harmful gases and particulates.
+   - **Heat Exhaustion and Heat Stroke:** High temperatures and physical exertion can lead to heat-related illnesses.
+   - **Burns:** Direct contact with flames or hot objects can cause burns.
+   - **Structural Collapse:** Fire can weaken buildings and structures, leading to collapse.
+
+2. **Safety Measures:**
+   - **Wear Protective Gear:** Ensure that all crew members are equipped with appropriate protective clothing, including fire-resistant suits, helmets, gloves, and boots.
+   - **Stay Hydrated:** Drink plenty of water to prevent dehydration and heat exhaustion.
+   - **Monitor Air Quality:** Use respirators or masks to protect against smoke inhalation.
+   - **Maintain Communication:** Keep radios and other communication devices charged and operational.
+   - **Follow Evacuation Plans:** Know the evacuation routes and procedures in case of emergency.
+   - **Stay Informed:** Keep up-to-date with weather and fire conditions through reliable sources.
+
+If you have specific details about the current situation in Hambantota, please provide them so I can offer more tailored advice.",wrong,
+B-Q0547,llm_only,Is the fire danger at Kurunegala rising over the last five days?,Fire danger has stayed about the same.,"I don't have access to current or historical fire danger data for Kurunegala or any other specific location. To answer this question accurately, I would need recent fire danger ratings or relevant weather and environmental conditions for Kurunegala over the past five days. Without this information, I cannot determine if the fire danger has been rising.",wrong,
+B-Q0283,single_agent,How far is the nearest wildfire from Polonnaruwa?,The nearest likely wildfire is about 6.0 km from Polonnaruwa.,The nearest wildfire is approximately 6 km from Polonnaruwa.,correct,
+B-Q0116,llm_only,Are there any active wildfires near Kandy right now?,No likely wildfire is detected within 10 km of Kandy.,"I don't have access to real-time data or current satellite information, so I cannot provide information about active wildfires near Kandy at this moment. To get the most accurate and up-to-date information, you should check local news sources or contact local authorities.",wrong,
+B-Q0908,single_agent,"What hazards should crews at Ella expect, and what should they do?",No rule-based fire hazard applies at this location.,"There are no active hazards near Ella. The Fire Weather Index indicates high danger, but no wildfires have been detected within 50km in the last week. The thermal anomalies nearby are not likely to be wildfires: one is a volcanic hotspot, one is low confidence, and one is a static land source. Crews should remain vigilant and monitor conditions, but no immediate action is required.",correct,
+B-Q0707,llm_only,Are there any active wildfires near Monaragala right now?,No likely wildfire is detected within 10 km of Monaragala.,"I don't have access to real-time data or current satellite information, so I cannot provide information about active wildfires near Monaragala at this moment. To get the most accurate and up-to-date information, you should check with local authorities or firefighting services in Sri Lanka.",no_answer,
+B-Q0860,single_agent,Are any of the heat detections near Kandy not wildfires?,Yes: some detections are not wildfires (low confidence).,There are 2 heat detections near Kandy that are not classified as wildfires; they are low-confidence detections.,correct,
+B-Q0483,mas,How many likely wildfire detections are within 10 km of Canberra?,1 likely wildfire detection(s) within 10 km of Canberra.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: -35.2809, 149.1300; closest 4.7 km, detected 2026-10-22 02:03 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. elevated danger near active fire: FWI 29.3 (High) on 2026-10-21T00:00:00Z at query location: -35.2809, 149.1300 with an active fire 4.7 km away; danger raised to VeryHigh. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+There is 1 likely wildfire detection within 10 km of Canberra.",correct,
+B-Q0697,plain_rag,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"The satellite data does not directly contradict the image, as there is a hotspot detected within 10 km of the image's center point, which suggests the presence of a fire that could be depicted in the image. However, the nuances in how different satellite platforms detect fires mean that the image and satellite data might present slightly different perspectives due to their respective resolutions and observation conditions.",wrong,
+B-Q0572,plain_rag,Is the fire danger at Ratnapura rising over the last five days?,Fire danger has been rising.,"The fire danger at Ratnapura is rising over the last five days based on the Fire Weather data provided, with the Forest Fire Danger Index (FWI) increasing from 3.9 on 2026-10-17 to 15.1 on 2026-10-21.",correct,
+B-Q0439,single_agent,Has the fire danger near Kurunegala been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,There was an error running the rules to determine if the fire danger near Kurunegala has been raised due to a nearby fire. Please try again later or check for updates.,no_answer,
+B-Q0289,single_agent,How far is the nearest wildfire from Monaragala?,The nearest likely wildfire is about 5.7 km from Monaragala.,The nearest wildfire is approximately 5.69 km from Monaragala.,correct,
+B-Q0924,llm_only,Are any of the heat detections near Nuwara Eliya not wildfires?,"Yes: some detections are not wildfires (low confidence, static land source, volcanic).","Without access to current satellite data or specific heat detection reports near Nuwara Eliya, I cannot provide information on whether heat detections are wildfires or other sources of heat. Heat detections could be caused by various factors such as industrial activities, power plants, or even urban heating effects. To accurately determine if the heat detections are wildfires or not, up-to-date and specific data would be required.",wrong,
+B-Q0418,single_agent,How far is the nearest wildfire from Monaragala?,The nearest likely wildfire is about 3.8 km from Monaragala.,The nearest wildfire is 3.81 km away from Monaragala.,correct,
+B-Q0237,plain_rag,Is the fire near Nuwara Eliya spreading?,No: there is no evidence that the fire is spreading.,The context does not provide information about whether the fire near Nuwara Eliya is spreading. It only indicates there is a satellite hotspot within 10 km of the area and provides fire weather conditions.,correct,
+B-Q0436,single_agent,How far is the nearest wildfire from Kurunegala?,The nearest likely wildfire is about 5.3 km from Kurunegala.,The nearest wildfire to Kurunegala is approximately 5.27 km away.,correct,
+B-Q0419,mas,How many likely wildfire detections are within 10 km of Monaragala?,1 likely wildfire detection(s) within 10 km of Monaragala.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.8728, 81.3507; closest 3.8 km, detected 2026-10-22 01:15 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. elevated danger near active fire: FWI 28.3 (High) on 2026-10-21T00:00:00Z at query location: 6.8728, 81.3507 with an active fire 3.8 km away; danger raised to VeryHigh. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+There is 1 likely wildfire detection within 10 km of Monaragala.",correct,
+B-Q0959,single_agent,How many likely wildfire detections are within 10 km of Nuwara Eliya?,2 likely wildfire detection(s) within 10 km of Nuwara Eliya.,There are 2 likely wildfire detections within 10 km of Nuwara Eliya.,correct,
+B-Q0547,plain_rag,Is the fire danger at Kurunegala rising over the last five days?,Fire danger has stayed about the same.,"The fire danger at Kurunegala is not rising over the last five days; it has fluctuated but is currently at a similar level. The Fire Weather Index (FWI) shows a slight increase from 16.2 to 17.2 over the period, but there is no clear upward trend.",correct,
+B-Q0907,llm_only,What is the fire danger level at Ella today?,The fire danger class today is high.,"I don't have access to live or current data, including weather conditions or fire danger levels for specific locations like Ella. To get the most accurate and up-to-date information about fire danger levels in Ella, you should check with local authorities or fire services in that area.",no_answer,
+B-Q0863,llm_only,Are there any active wildfires near Kelowna right now?,Yes: at least one likely wildfire is within 10 km of Kelowna.,"I don't have access to real-time data or current satellite information, so I cannot provide information about active wildfires near Kelowna right now. For the most accurate and up-to-date information, you should check with local authorities or firefighting services, such as the BC Wildfire Service.",wrong,
+B-Q0839,plain_rag,What is the fire danger level at Badulla today?,The fire danger class today is high.,The fire danger level at Badulla today is High.,correct,

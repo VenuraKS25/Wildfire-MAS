@@ -1,0 +1,28 @@
+{
+  "part": "B",
+  "systems": [
+    "mas",
+    "plain_rag",
+    "single_agent",
+    "llm_only"
+  ],
+  "dataset": "eval/datasets/partB_seed9/golden_partB.jsonl",
+  "split": "test",
+  "limit": 240,
+  "qtypes": null,
+  "answer_model": "qwen2.5:14b-8k",
+  "judge_model": "gpt-oss:20b-8k",
+  "example_pool": "all",
+  "k": 8,
+  "context_window": 8192,
+  "t2s_engine": "compact",
+  "started": "2026-10-22T14:49:10",
+  "finished": "2026-10-22T15:44:15",
+  "throughput": {
+    "mas": 634.7,
+    "plain_rag": 2367.5,
+    "single_agent": 712.8,
+    "llm_only": 2371.3
+  },
+  "graded_at": "2026-10-22T16:09:30"
+}

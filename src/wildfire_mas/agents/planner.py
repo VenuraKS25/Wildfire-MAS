@@ -39,6 +39,13 @@ def _coords(q: str) -> tuple[float, float] | None:
 
 
 # FFOnto CQs run for a selected record, per intent (the record's event is found automatically)
+# questions that only make sense at a place: with no place, site, coordinates or record they get a request for a
+# location instead of a silent default region
+PLACE_BOUND = re.compile(r"\b(nearby|near (me|here|us)|around here|here|out there|this (area|place|site)|"
+                         r"closer|approach\w*|fire weather|danger (level|class)|at the moment|right now)\b", re.I)
+# record questions that need live satellite data next to the record (satellite vs image)
+LIVE_TERMS = re.compile(r"\b(satellite|hotspots?|firms|nasa)\b", re.I)
+
 RECORD_CQS = {
     "hazard_advice": ["CQ24", "CQ25", "CQ17"],     # hazards + what they threaten, actions, missing PPE
     "situational_awareness": ["CQ05", "CQ24"],     # detections vs thresholds, hazards
@@ -63,9 +70,35 @@ class Planner:
             return []
         return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
-    def _examples(self, q: str, k: int = 8) -> list[dict]:
+    @property
+    def n_examples(self) -> int:
+        """Few-shot examples shown to the planner (retrieval depth; sweep with `wfmas depth-sweep`)."""
+        return int(self.s.get("ffonto_v2.n_examples", 8) or 0)
+
+    @property
+    def n_hints(self) -> int:
+        """CQ hints passed on to text-to-SPARQL (their queries become the retrieved examples)."""
+        return int(self.s.get("ffonto_v2.n_hints", 3) or 0)
+
+    def allowed_examples(self) -> set[str] | None:
+        """Strict hold-out: only questions of `ffonto_v2.example_pool_split` (e.g. dev) in
+        `ffonto_v2.example_pool_file` may be shown as examples. None = every labelled question."""
+        if not hasattr(self, "_allowed"):
+            self._allowed = None
+            f, split = self.s.get("ffonto_v2.example_pool_file"), self.s.get("ffonto_v2.example_pool_split")
+            if f and split:
+                path = self.s.path(f)
+                rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+                self._allowed = {r["question"].strip().lower() for r in rows if r.get("split") == split}
+        return self._allowed
+
+    def _examples(self, q: str, k: int | None = None) -> list[dict]:
+        k = self.n_examples if k is None else k
+        if k <= 0:
+            return []
         if self.bridge is not None and self.s.get("ffonto_v2.use_examples", True):
-            near = self.bridge.nearest_examples(q, k=k, exclude_self=bool(self.s.get("ffonto_v2.exclude_self")))
+            near = self.bridge.nearest_examples(q, k=k, exclude_self=bool(self.s.get("ffonto_v2.exclude_self")),
+                                                allowed=self.allowed_examples())
             if near:   # ForestFire-VQA labelled questions, embedding-nearest (bge-m3)
                 return [{"question": e["question"], "intent": e["intent"],
                          "cq": None if e["intent"] == "explanation" else e["label"]} for e in near]
@@ -94,7 +127,9 @@ class Planner:
             out["lat"], out["lon"] = c
         if out.get("cq") and out["cq"] not in self.catalog.by_id and out["cq"] not in self.core:
             out["cq"] = None
-        out["_hints"] = [e["cq"] for e in examples if e.get("cq")][:3]   # for text-to-SPARQL
+        # for text-to-SPARQL: the distinct CQ labels of the nearest examples, nearest first
+        out["_hints"] = list(dict.fromkeys(e["cq"] for e in examples if e.get("cq")))[: self.n_hints]
+        out["_examples"] = [{"q": e["question"], "cq": e.get("cq")} for e in examples]   # for overlap analysis
         out.setdefault("urgency", "normal")
         out.setdefault("topic", req.question)
         return out
@@ -135,11 +170,25 @@ class Planner:
         if intent == "chitchat":
             return Plan(intent="chitchat", urgency="low", steps=[], synthesis="reply briefly")
 
+        if not has_loc and self.s.get("planner.missing_location", "ask") == "ask" and (
+                intent in ("situational_awareness", "hazard_advice", "trend")
+                or (intent == "data_lookup" and PLACE_BOUND.search(req.question or ""))):
+            # no place, coordinates, site or record: ask instead of answering for a default region
+            return Plan(intent=intent, urgency=urg, steps=[], synthesis="ask_location")
+
         if intent == "explanation":
             add("rag", "find passages, tables and figures", {"query": topic})
             return Plan(intent=intent, urgency=urg, steps=steps,
                         synthesis="explain using documents and ontology facts; cite figures")
 
+        lookup_cq = None
+        if intent == "data_lookup" and req.record and LIVE_TERMS.search(req.question or ""):
+            # e.g. "does the satellite data contradict the image?": the record's CQs plus live data and rules
+            intent, lookup_cq = "situational_awareness", cls.get("cq")
+        elif intent == "data_lookup" and has_loc and not req.record:
+            # a value about a place (danger today, nearest fire, count of hotspots) needs fresh live data, not
+            # only the stored graph: run the live pipeline, and keep the chosen CQ as an extra (optional) step
+            intent, lookup_cq = "situational_awareness", cls.get("cq")
         if intent == "data_lookup":
             cq = cls.get("cq")
             narrow = {k: cls.get(k) for k in ("site", "date", "event") if cls.get(k)}
@@ -148,7 +197,8 @@ class Planner:
                 after = [add("resolve", "resolve record / place to site and coordinates",
                              {"place": cls.get("place"), "lat": cls.get("lat"), "lon": cls.get("lon")})]
             add("kg", f"answer with {cq or 'text-to-SPARQL (no CQ fits)'}",
-                {"cq": cq, "question": req.question, "cq_params": narrow, "hints": cls.get("_hints", [])}, after)
+                {"cq": cq, "question": req.question, "cq_params": narrow, "hints": cls.get("_hints", []),
+                 "intent": intent}, after)
             return Plan(intent=intent, urgency=urg, steps=steps, synthesis="the requested value(s) with context")
 
         # situational_awareness / hazard_advice / trend: live pipeline
@@ -157,14 +207,24 @@ class Planner:
         hs = add("live_data", "FIRMS hotspots around the location", {"kind": "hotspots", "days": days}, [res])
         fw = add("live_data", "current weather and FWI at the location", {"kind": "fwi"}, [res], optional=True)
         # with a selected record, a missing location must not block the record's own FFOnto CQs
-        rk = add("risk", "run rules R09-R12 and collect hazards for the site", {}, [hs, fw],
-                 optional=bool(req.record))
+        if self.s.get("ablation.rules", True):
+            rk = add("risk", "run rules R09-R12 and collect hazards for the site", {}, [hs, fw],
+                     optional=bool(req.record))
+        else:                       # ablation: later steps follow the live data directly
+            rk = hs
         add("kg", "live hazards and mitigating actions for the site", {"cq": "CQL02"}, [rk], optional=True)
+        if lookup_cq and lookup_cq != "CQL02":
+            add("kg", f"answer with {lookup_cq}", {"cq": lookup_cq, "question": req.question,
+                                                    "hints": cls.get("_hints", []), "intent": "data_lookup"},
+                [rk], optional=True)
         if intent == "trend":
             add("kg", "FWI trend at the site", {"cq": "CQL03"}, [rk], optional=True)
             add("kg", "live fire events near the site and growth", {"cq": "CQL04"}, [rk], optional=True)
         if intent == "situational_awareness":
             add("kg", "live fire events near the site", {"cq": "CQL04"}, [rk], optional=True)
+            # where the fires are: forest / protected area / district, and the likely kind of fire
+            add("kg", "forests, protected areas and districts with likely wildfires", {"cq": "CQL10"}, [hs],
+                optional=True)
         if req.record:
             # FFOnto's own CQs about the selected record (offline image/audio evidence) next to live data;
             # they run after the rules so CQ24/CQ25 also list the live hazards of the record's event

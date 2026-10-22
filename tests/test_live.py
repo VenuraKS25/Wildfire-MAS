@@ -100,10 +100,10 @@ def test_lift_hotspots_turtle(settings, fixtures):
     res = FirmsResult(hs, ["VIIRS_NOAA20_NRT"], "79.5,5.85,82,9.9", 1, None, "2026-10-08T08:00:00+00:00",
                       ["https://firms.modaps.eosdis.nasa.gov/api/area/csv/<MAP_KEY>/VIIRS_NOAA20_NRT/x/1"], False)
     ttl = LiveLifter(settings).hotspots(res).serialize()
-    assert ttl.count("a ffo:SatelliteHotspot") == 4
-    assert ttl.count("a ffo:HotspotClassification") == 4 and "ffo:aboutHotspot" in ttl
+    assert ttl.count("a ffonto:SatelliteHotspot") == 4
+    assert ttl.count("a ffonto:HotspotClassification") == 4 and "ffonto:aboutHotspot" in ttl
     assert '"0.9"^^<http://www.w3.org/2001/XMLSchema#double>' in ttl     # FFOnto ranges are xsd:double
-    assert "ffv:LowConfidenceDetection" in ttl and "<MAP_KEY>" in ttl
+    assert "ffontov:LowConfidenceDetection" in ttl and "<MAP_KEY>" in ttl
     assert '"POINT(80.635100 7.301200)"^^<http://www.opengis.net/ont/geosparql#wktLiteral>' in ttl
     assert '"true"^^xsd:boolean' in ttl
 

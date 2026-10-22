@@ -53,6 +53,8 @@ class Hotspot:
     category: str | None = None
     wildfire_evidence: bool | None = None
     reasons: list[str] = field(default_factory=list)
+    # filled by enrich.py (place, district, protected area, land cover, fire context)
+    enrichment: dict | None = None
 
     @property
     def key(self) -> str:

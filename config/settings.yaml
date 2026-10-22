@@ -27,7 +27,7 @@ ffonto_v2:
 graphdb:
   backend: graphdb            # graphdb | memory (memory = rdflib, for demos/tests)
   url: "${GRAPHDB_URL:-http://localhost:7200}"
-  repository: "${GRAPHDB_REPO:-ffonto}"
+  repository: "${GRAPHDB_REPO:-ffonto-kg}"
   user: ${GRAPHDB_USER}
   password: ${GRAPHDB_PASSWORD}
   timeout_s: 30
@@ -78,6 +78,25 @@ hotspot_filter:
   static_sources_file: "data/static_sources.csv"   # optional: known volcanoes, flares, plants
   static_match_km: 1.0
   land_mask_file: null                # optional GeoJSON of land polygons (offshore check)
+
+enrichment:
+  # Offline map layers that say where a hotspot is and what is burning (all optional; see README).
+  protected_areas: "data/geo/pa.geojson"        # GeoJSON, e.g. WDPA Sri Lanka or an OSM boundary=protected_area export
+  forests: "data/geo/forest.geojson"                # GeoJSON of forest reserves (Forest Department / OSM landuse=forest)
+  admin: "data/geo/gadm41_LKA_2.json"                  # GeoJSON, e.g. GADM level 2 (NAME_1 province, NAME_2 district)
+  places: "data/geo/LK.txt"                 # GeoNames country file (LK.txt) or CSV name,lat,lon[,population]
+  places_min_population: 0
+  places_max_km: 50
+  land_cover: "data/geo/worldcover/"             # ESA WorldCover GeoTIFF tile or folder of tiles (needs rasterio), or GeoJSON
+  land_cover_class_field: landuse          # GeoJSON land cover only
+  land_cover_mapping: {forest: tree_cover, wood: tree_cover, scrub: shrubland, grassland: grassland,
+                       meadow: grassland, farmland: cropland, paddy: cropland, orchard: cropland,
+                       residential: built_up, industrial: built_up, commercial: built_up}
+  land_cover_radius_m: null    # default: half the sensor pixel (VIIRS 375 m -> 187 m)
+  elevation: null              # DEM GeoTIFF (needs rasterio)
+  wildland_min_share: 0.5      # tree + shrub + grass + wetland + mangrove share -> wildfire likely
+  cropland_min_share: 0.5      # -> agricultural burning likely
+  built_up_min_share: 0.3      # -> settlement fire likely (outside protected areas)
 
 weather:
   provider: open-meteo
@@ -132,3 +151,11 @@ paths:
   rules_dir: "rules"
   fewshot_file: "eval/datasets/intent_fewshot.jsonl"
   runs_dir: "runs"
+
+ablation:
+  iors: true
+  crm: true
+  ialt: true
+  verifier: true
+  rules: true
+  hotspot_filter: true

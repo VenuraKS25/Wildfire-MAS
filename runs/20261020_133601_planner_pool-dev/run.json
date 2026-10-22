@@ -1,0 +1,18 @@
+{
+  "slot": "planner",
+  "dataset": "eval/datasets/golden_partA.jsonl",
+  "split": "test",
+  "example_pool": "dev",
+  "k": 8,
+  "hints": 3,
+  "n_items": 701,
+  "models": [
+    "llama3.1:8b",
+    "qwen3:14b",
+    "gemma4:12b",
+    "gpt-oss:20b",
+    "phi4:14b",
+    "qwen2.5:14b",
+    "deepseek-r1:14b"
+  ]
+}

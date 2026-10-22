@@ -131,6 +131,67 @@ The MAP_KEY is read from `.env` and never written to logs, caches, snapshots or 
 Set `firms.record_dir` to save every response, and `firms.replay_dir` to replay them, so
 evaluation runs are reproducible.
 
+### End-to-end: the whole system vs baselines and ablations
+
+```bash
+# Part B (live / geospatial): every question runs inside its scenario (FIRMS, weather and graph replaced,
+# all agents real). Create an EMPTY GraphDB repository "ffonto-eval" first (Workbench: Setup > Repositories >
+# Create new, same ruleset as your data repository); your data repository is never touched.
+wfmas e2e --part B --systems mas,single_agent,llm_only --limit 240
+wfmas e2e --part B --systems mas,mas-no_iors,mas-no_verifier,mas-no_crm,mas-no_ialt,mas-no_filter,mas-no_rules --limit 240
+# Part A (offline KG): your GraphDB + ffonto-v2; B0 = the original ffonto-v2 pipeline
+wfmas e2e --part A --systems mas,ffonto,single_agent,llm_only --limit 150
+# validate the LLM judge: fill human_grade in runs/<time>_e2e_B/human_check.csv, then
+wfmas e2e-agreement runs/<time>_e2e_B/human_check.csv
+```
+
+| System | What it is |
+|---|---|
+| `mas` | the full multi-agent system |
+| `single_agent` (B1) | one LLM with the same tools, choosing calls itself (no planner, schema or verifier) |
+| `llm_only` (B2) | the same LLM, no tools |
+| `ffonto` (B0, Part A) | the original ffonto-v2 QA pipeline |
+| `mas-no_iors`, `-no_verifier`, `-no_crm`, `-no_ialt`, `-no_filter`, `-no_rules` | the full system with one technique switched off (`ablation:` in settings) |
+
+Each answer gets an LLM-judge grade against a reference built from the gold facts, a deterministic
+rule check of the key fact, keyword hazard recall (same for every system) and, for the multi-agent
+system, citation-based hazard recall, grounded rate and the first agent that went wrong (error
+attribution). `--limit` samples evenly across question types. Use a judge model from another family
+than the one under test (`--judge-model`, default `gemma4:12b`).
+
+## Where is the fire, and is it a wildfire? (hotspot enrichment)
+
+FIRMS gives a point, a time and an intensity, not a forest name or a land type. `live/enrich.py`
+adds both from offline map layers (downloaded once; no API calls while answering), and labels every
+vegetation-fire detection **wildfire likely / agricultural burning likely / settlement fire likely /
+mixed / unknown**, with reasons. This is a likelihood, not ground truth.
+
+| Setting (`enrichment:`) | Download | Gives |
+|---|---|---|
+| `protected_areas` | WDPA for Sri Lanka (protectedplanet.net; convert the shapefile with `ogr2ogr -f GeoJSON pa.geojson WDPA_*.shp`) or an Overpass Turbo export of `boundary=protected_area` | park / reserve name and designation |
+| `forests` | Forest Department reserves, or Overpass `landuse=forest` with a name | forest name |
+| `admin` | GADM 4.1 Sri Lanka level 2 GeoJSON (gadm.org) or HDX admin boundaries (level 3 = DS divisions) | province, district (, division) |
+| `places` | GeoNames `LK.txt` (download.geonames.org/export/dump/LK.zip) | "4.2 km NE of Ella" |
+| `land_cover` | ESA WorldCover 10 m tiles covering Sri Lanka (folder of GeoTIFFs; `pip install rasterio`), or a GeoJSON of land-use polygons | shares of tree, shrub, grass, crop, built-up… |
+| `elevation` | SRTM / Copernicus DEM GeoTIFF (`pip install rasterio`) | metres above sea level |
+
+Put the files under `data/geo/`, set the paths, then:
+
+```bash
+wfmas where --lat 6.912 --lon 81.071          # check the layers: what does the system know about this point?
+wfmas hotspots --brief                        # by_context: wildfire_likely / agricultural_burning_likely / ...
+wfmas ask "Which forests are burning in Sri Lanka today?"     # uses CQL10
+```
+
+Evaluate the labels against your own judgement of satellite imagery:
+
+```bash
+wfmas enrich-sample --end 2026-04-30 --days 30 --source VIIRS_SNPP_SP,VIIRS_NOAA20_SP -n 100
+# open eval/datasets/enrich_labels.csv, hide predicted_context, fill gold_context from the map link
+# (wildfire | agricultural | settlement | other | unsure); a second person fills gold_context_2
+wfmas eval-enrich                             # accuracy, macro-F1, wildfire P/R/F1, Cohen's κ
+```
+
 ## Where each technique lives
 
 | Technique | Code |
@@ -145,6 +206,7 @@ evaluation runs are reproducible.
 | SPARQL guard (read-only, LIMIT, ontology terms only, no SERVICE) | `kg/guard.py` |
 | Bridge to ffonto-v2 (CQ01–CQ26, text-to-SPARQL, RAG, labelled examples) | `kg/ffonto_bridge.py` |
 | Rules R09–R12 | `kg/rules_live.py`, `rules/*.rq` |
+| Hotspot enrichment (place, district, protected area, land cover, fire context) | `live/enrich.py`, CQL10–CQL11 |
 | FWI (Van Wagner 1987, latitude-adjusted day lengths) | `live/fwi.py` |
 
 ## Comparing models
@@ -162,6 +224,26 @@ wfmas-eval --slot sparql --pool text --dataset eval/datasets/sparql.jsonl     # 
 wfmas-eval --slot e2e --models qwen2.5:14b,qwen3:14b --dataset eval/datasets/e2e.jsonl
 ```
 
+### Live path: hotspot filter and rules R09–R12
+
+```bash
+wfmas golden-partb                                   # once: 220 scenarios + ~1,050 Part B questions
+wfmas eval-filter                                    # filter vs gold categories (synthetic)
+wfmas eval-rules                                     # R09–R12 in modes oracle / pipeline / nofilter
+# real data: FIRMS standard-processing products carry a `type` column (0 = vegetation fire,
+# 1 volcano, 2 static land source, 3 offshore); the filter runs without it and is scored against it
+# 30 extra days are fetched first as history only (--warmup 30), as the live system has them
+wfmas eval-filter --fetch-area=79.5,5.8,82.0,9.9 --end 2026-04-30 --days 60
+wfmas eval-filter --fetch-area=4.5,4.0,8.5,6.5 --end 2026-05-31 --days 30 --sweep 3,4,5,6,8 \
+                  --land-mask ne_10m_land.geojson --source VIIRS_SNPP_SP,VIIRS_NOAA20_SP
+wfmas eval-filter --firms-csv fire_archive_SV-C2_*.csv         # or a FIRMS archive download
+```
+
+The synthetic sets check that the code meets its specification, including near every threshold
+(a mutation test shows a 1 km or 2-day error is caught). The real SP data measures how well the
+type-blind filter separates vegetation fires from static heat in the field. The `nofilter` mode
+is the ablation: it shows how many false R09/R11 alarms the filter prevents.
+
 Each run writes `runs/<time>_<slot>/items.jsonl`, `summary.csv` and `summary.md`: mean and
 95% bootstrap CI per metric, p50/p95 latency, tokens per item, and exact McNemar tests
 against the best model. The datasets in `eval/datasets/` are format examples; replace them
@@ -170,7 +252,7 @@ library before running; DeepSeek-VL2 and InternVL3 run through vLLM.
 
 ## Status
 
-Tested here: 30 tests, including integration checks against the ffonto-v2 project (`FFONTO_V2_PATH`):
+Tested here: 55 tests, including integration checks against the ffonto-v2 project (`FFONTO_V2_PATH`):
 every term in the live CQs and rule inputs exists in FFOnto + the live module; FFOnto's 27 CQ queries
 pass the SPARQL guard; the bridge loads CQ01–CQ26 and narrows CQ17 by record and CQ24 by the record's
 event; the planner plans CQ24/CQ25/CQ17 + live checks for a selected record; the 1,001 labelled

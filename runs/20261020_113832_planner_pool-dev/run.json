@@ -1,0 +1,12 @@
+{
+  "slot": "planner",
+  "dataset": "eval/datasets/golden_partA.jsonl",
+  "split": "test",
+  "example_pool": "dev",
+  "k": 8,
+  "hints": 3,
+  "n_items": 701,
+  "models": [
+    "qwen3:8b"
+  ]
+}

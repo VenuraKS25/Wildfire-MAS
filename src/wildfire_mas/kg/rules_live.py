@@ -122,23 +122,23 @@ class LiveRuleEngine:
                 key: str, supported_by: list[str], explanation: str,
                 site: str | None = None, event: str | None = None, **values) -> str:
         hz = f"{self.data}livehazard/{rule}/{_h(key)}"
-        d.add_iri(hz, "a", "ffo:LiveHazard")
-        d.add_iri(hz, "a", "ffo:Hazard")          # explicit, so CQ24/CQ25 match without inference
-        d.add_iri(hz, "ffo:hasHazardType", f"ffv:{concept}")
-        d.add(hz, "ffo:derivedByRule", rule)
-        d.add(hz, "ffo:derivedAt", now)
+        d.add_iri(hz, "a", "ffonto:LiveHazard")
+        d.add_iri(hz, "a", "ffonto:Hazard")          # explicit, so CQ24/CQ25 match without inference
+        d.add_iri(hz, "ffonto:hasHazardType", f"ffontov:{concept}")
+        d.add(hz, "ffonto:derivedByRule", rule)
+        d.add(hz, "ffonto:derivedAt", now)
         d.add(hz, "rdfs:comment", explanation)
-        d.add_iri(hz, "ffo:affectsSite", site)
-        d.add_iri(hz, "ffo:inEvent", event)
+        d.add_iri(hz, "ffonto:affectsSite", site)
+        d.add_iri(hz, "ffonto:inEvent", event)
         for s in supported_by:
             d.add_iri(hz, "prov:wasDerivedFrom", s)
         for k, v in values.items():
             if v is None:
                 continue
             if k == "raisedDangerClass":
-                d.add_iri(hz, "ffo:raisedDangerClass", f"ffv:FWIDanger{v}")
+                d.add_iri(hz, "ffonto:raisedDangerClass", f"ffontov:FWIDanger{v}")
             elif k in ("distanceKm", "frpGrowthRatio"):
-                d.add(hz, f"ffo:{k}", Lit(repr(float(v)), XSD_DOUBLE))
+                d.add(hz, f"ffonto:{k}", Lit(repr(float(v)), XSD_DOUBLE))
             # other values (e.g. hotspotCount) stay in the run report only
         run.derived[rule] += 1
         run.hazards.append({"id": hz, "rule": rule, "type": concept, "site": site, "event": event,
@@ -192,24 +192,24 @@ class LiveRuleEngine:
         for members in clusters.values():
             members.sort(key=lambda h: h["t"])
             ev = f"{self.data}liveevent/{_h(members[0]['h'])}"
-            d.add_iri(ev, "a", "ffo:LiveFireEvent")
-            d.add_iri(ev, "a", "ffo:FireEvent")
-            d.add(ev, "ffo:eventCode", f"live-{_h(members[0]['h'])[:10]}")
-            d.add(ev, "ffo:firstSeen", members[0]["t"])
-            d.add(ev, "ffo:lastSeen", members[-1]["t"])
-            d.add(ev, "ffo:hotspotCount", len(members))
+            d.add_iri(ev, "a", "ffonto:LiveFireEvent")
+            d.add_iri(ev, "a", "ffonto:FireEvent")
+            d.add(ev, "ffonto:eventCode", f"live-{_h(members[0]['h'])[:10]}")
+            d.add(ev, "ffonto:firstSeen", members[0]["t"])
+            d.add(ev, "ffonto:lastSeen", members[-1]["t"])
+            d.add(ev, "ffonto:hotspotCount", len(members))
             total = round(sum(h["frp"] for h in members), 2)
-            d.add(ev, "ffo:totalFrpMW", Lit(repr(float(total)), XSD_DOUBLE))
-            d.add(ev, "ffo:derivedByRule", "R10")
+            d.add(ev, "ffonto:totalFrpMW", Lit(repr(float(total)), XSD_DOUBLE))
+            d.add(ev, "ffonto:derivedByRule", "R10")
             clat = sum(h["lat"] for h in members) / len(members)
             clon = sum(h["lon"] for h in members) / len(members)
-            d.add(ev, "ffo:latitude", round(clat, 6))
-            d.add(ev, "ffo:longitude", round(clon, 6))
+            d.add(ev, "ffonto:latitude", round(clat, 6))
+            d.add(ev, "ffonto:longitude", round(clon, 6))
             for h in members:
-                d.add_iri(ev, "ffo:hasHotspot", h["h"])
+                d.add_iri(ev, "ffonto:hasHotspot", h["h"])
             near_sites = [s for s in sites if haversine_km(s["lat"], s["lon"], clat, clon) <= near_km]
             for s in near_sites:
-                d.add_iri(ev, "ffo:nearSite", s["site"])
+                d.add_iri(ev, "ffonto:nearSite", s["site"])
             run.derived["R10_event"] += 1
             # passes: group by (product, acquisition time within 30 min)
             passes: list[list[dict]] = []

@@ -1,0 +1,3 @@
+model,n,errors,intent_correct_mean,cq_correct_mean,route_correct_mean,valid_json_mean,gold_cq_in_examples_mean,correct_mean,intent_correct_ci95,cq_correct_ci95,route_correct_ci95,valid_json_ci95,gold_cq_in_examples_ci95,correct_ci95,latency_p50,latency_p95,tokens_per_item
+qwen2.5:14b,701,0,0.934,0.747,0.974,1.000,0.798,0.803,"[0.916, 0.951]","[0.707, 0.786]","[0.961, 0.986]","[1.000, 1.000]","[0.762, 0.832]","[0.773, 0.830]",1.174,1.304,2535.575
+gemma4:12b,701,4,0.914,0.768,0.937,0.957,0.794,0.819,"[0.893, 0.934]","[0.729, 0.804]","[0.919, 0.954]","[0.942, 0.971]","[0.758, 0.828]","[0.790, 0.846]",5.326,19.873,3599.111

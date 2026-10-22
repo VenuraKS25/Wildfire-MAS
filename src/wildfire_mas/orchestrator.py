@@ -50,6 +50,8 @@ class Result:
     issues: list[str]
     timings: dict[str, float]
     context: dict = field(default_factory=dict)
+    confidence: float | None = None      # synthesizer's self-reported confidence (None for extractive answers)
+    rewrites: int = 0                    # verifier-triggered rewrites used
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2, default=str)
@@ -65,7 +67,11 @@ class Orchestrator:
         self.bridge = bridge if bridge is not None else _make_bridge(settings, llm)
         core = self.bridge.registry() if self.bridge is not None and self.bridge.configured else {}
         self.planner = Planner(llm, self.catalog, settings, self.bridge)
-        self.synth = Synthesizer(llm)
+        self.synth = Synthesizer(llm, crm=bool(settings.get("ablation.crm", True)),
+                                 ialt=bool(settings.get("ablation.ialt", True)),
+                                 context_window=int(settings.get("llm.context_window", 8192)),
+                                 budget_share=float(settings.get("synthesis.budget_share", 0.40)))
+        self.verify_on = bool(settings.get("ablation.verifier", True))
         self.verifier = Verifier(llm, use_llm=bool(settings.get("orchestrator.verifier_llm", False)))
         self.deps = Deps(bus, llm, settings, self.catalog, core)
         self.max_rewrites = int(settings.get("orchestrator.verifier_rewrites", 1))
@@ -108,7 +114,9 @@ class Orchestrator:
         req, plan = st["request"], st["plan"]
         feedback = "\n".join(st.get("problems") or []) or None
         ev = st["ledger"].items
-        failed = [f"{r.step_id} ({r.agent}): {r.error}" for r in st["results"].values() if not r.ok]
+        # describe failures by agent, not by step id (the synthesizer must not cite step ids as evidence)
+        failed = sorted({f"{r.agent.replace('_', ' ')}: {r.error}" for r in st["results"].values()
+                         if not r.ok and not str(r.error or "").startswith("skipped")})
         q = req.question + (("\n(Steps that failed, report as data gaps: " + "; ".join(failed) + ")") if failed else "")
         ans = await self.synth.write(q, plan.intent, plan.urgency, req.role, ev, feedback)
         rewrites = st.get("rewrites", 0) + (1 if feedback else 0)
@@ -117,7 +125,8 @@ class Orchestrator:
 
     async def n_verify(self, st: GraphState) -> GraphState:
         t0 = time.perf_counter()
-        problems = await self.verifier.check(st["answer"], st["ledger"].items)
+        problems = await self.verifier.check(st["answer"], st["ledger"].items, st["plan"].intent) \
+            if self.verify_on else []
         return {"problems": problems, "timings": {**st["timings"], "verify": time.perf_counter() - t0}}
 
     def route_after_verify(self, st: GraphState) -> str:
@@ -129,10 +138,18 @@ class Orchestrator:
         ans = st["answer"]
         if st.get("problems"):
             ans.issues += [f"verifier: {p}" for p in st["problems"]]
-        Verifier.enforce(ans, st["ledger"].items)
+        if self.verify_on:
+            Verifier.enforce(ans, st["ledger"].items, st["plan"].intent)
         return {"answer": ans}
 
     async def n_chitchat(self, st: GraphState) -> GraphState:
+        if st["plan"].synthesis == "ask_location":
+            text = ("Which location do you mean? The question names no place, site, coordinates or selected record, "
+                    "so I cannot check live fires, fire weather or hazards yet. Please give a place name or "
+                    "coordinates, or select a record.")
+            return {"answer": Answer([{"title": "Clarification", "sentences": [{"text": text, "cites": []}]}],
+                                    "template"),
+                    "problems": [], "results": {}}
         text = ("I screen wildfire situations using the FFOnto knowledge graph, live NASA FIRMS hotspots, "
                 "computed fire-weather danger, and cited documents. Ask about fires near a place or site, "
                 "hazards for a selected record, FWI trends, or wildfire concepts.")
@@ -140,7 +157,8 @@ class Orchestrator:
                 "problems": [], "results": {}}
 
     def route_after_plan(self, st: GraphState) -> str:
-        return "chitchat" if st["plan"].intent == "chitchat" else "execute"
+        plan = st["plan"]
+        return "chitchat" if plan.intent == "chitchat" or plan.synthesis == "ask_location" else "execute"
 
     # ------------------------------------------------------------------ graph
     def _build_graph(self):
@@ -206,6 +224,8 @@ class Orchestrator:
             issues=st["answer"].issues,
             timings={k: round(v, 3) for k, v in timings.items()},
             context=st.get("ctx", {}),
+            confidence=getattr(st["answer"], "confidence", None),
+            rewrites=int(st.get("rewrites") or 0),
         )
 
 

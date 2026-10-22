@@ -1,0 +1,83 @@
+{
+  "gpu_monitor": "nvidia-smi",
+  "total_wall_s": 4103.1,
+  "per_system": {
+    "mas": {
+      "questions": 120,
+      "wall_s": 618.0,
+      "questions_per_hour": 699.0,
+      "energy_wh": 43.02,
+      "wh_per_question": 0.359,
+      "mean_power_w": 250.6,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "mas-no_iors": {
+      "questions": 120,
+      "wall_s": 581.8,
+      "questions_per_hour": 742.5,
+      "energy_wh": 39.83,
+      "wh_per_question": 0.332,
+      "mean_power_w": 247.8,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "mas-no_crm": {
+      "questions": 120,
+      "wall_s": 598.5,
+      "questions_per_hour": 721.8,
+      "energy_wh": 41.68,
+      "wh_per_question": 0.347,
+      "mean_power_w": 251.3,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "mas-no_ialt": {
+      "questions": 120,
+      "wall_s": 622.4,
+      "questions_per_hour": 694.0,
+      "energy_wh": 43.29,
+      "wh_per_question": 0.361,
+      "mean_power_w": 251.7,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "mas-no_verifier": {
+      "questions": 120,
+      "wall_s": 487.6,
+      "questions_per_hour": 886.0,
+      "energy_wh": 32.4,
+      "wh_per_question": 0.27,
+      "mean_power_w": 240.1,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "mas-no_filter": {
+      "questions": 120,
+      "wall_s": 639.7,
+      "questions_per_hour": 675.3,
+      "energy_wh": 44.26,
+      "wh_per_question": 0.369,
+      "mean_power_w": 249.9,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "mas-no_rules": {
+      "questions": 120,
+      "wall_s": 553.5,
+      "questions_per_hour": 780.5,
+      "energy_wh": 38.24,
+      "wh_per_question": 0.319,
+      "mean_power_w": 249.1,
+      "peak_gpu_mem_gb": 10.88
+    }
+  },
+  "models_in_memory": {
+    "qwen2.5:14b-8k": {
+      "size_gb": 10.4,
+      "vram_gb": 10.4
+    },
+    "bge-m3:latest": {
+      "size_gb": 0.66,
+      "vram_gb": 0.66
+    }
+  },
+  "model_storage_gb": {
+    "qwen2.5:14b-8k": 8.99
+  },
+  "samples": 2028
+}

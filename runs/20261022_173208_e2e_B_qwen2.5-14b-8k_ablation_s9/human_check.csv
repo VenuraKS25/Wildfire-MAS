@@ -1,0 +1,339 @@
+id,system,question,reference,answer,judge_grade,human_grade
+B-Q0456,mas-no_iors,How far is the nearest wildfire from Athens?,The nearest likely wildfire is about 5.4 km from Athens.,"**Hazards** elevated danger near active fire: FWI 62.2 (Extreme) on 2026-10-22T00:00:00Z at query location: 37.9838, 23.7275 with an active fire 5.4 km away; danger raised to Extreme. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+The nearest wildfire is 5.4 km from Athens.",correct,
+B-Q0087,mas-no_verifier,What is the fire danger level at Kelowna today?,The fire danger class today is low.,"**Answer**
+Today's fire danger class is Low (FWI 7.3).",correct,
+B-Q0869,mas-no_rules,How far is the nearest wildfire from Ratnapura?,The nearest likely wildfire is about 7.1 km from Ratnapura.,"**Answer**
+The nearest wildfire is 7.1 km away from Ratnapura.",correct,
+B-Q1043,mas-no_rules,"What hazards should crews at Canberra expect, and what should they do?",No rule-based fire hazard applies at this location.,"**Answer**
+Crews at Canberra should expect hazards related to fire weather and unstable structures, and they should take appropriate safety measures.
+
+**Hazards**
+Fire weather conditions are VeryHigh with an FWI of 43.1. Unstable and potentially damaged structures may pose risks to crews.",wrong,
+B-Q1040,mas,Are there any active wildfires near Canberra right now?,No likely wildfire is detected within 10 km of Canberra.,"**Answer**
+No active wildfires near Canberra right now.",correct,
+B-Q1052,mas-no_crm,Are there any fires nearby?,The question gives no location: the system should ask for one or report it as missing.,"**Clarification**
+Which location do you mean? The question names no place, site, coordinates or selected record, so I cannot check live fires, fire weather or hazards yet. Please give a place name or coordinates, or select a record.",correct,
+B-Q0345,mas-no_iors,Are there any active wildfires near Kurunegala right now?,Yes: at least one likely wildfire is within 10 km of Kurunegala.,"**Answer**
+Yes, there are active wildfires near Kurunegala right now.
+
+**Situation**
+There are 6 thermal detections within 10 km of Kurunegala, all classified as likely vegetation fires.
+
+**Fire danger**
+Today's fire danger class is Moderate (FWI 16.4). Rule R11 does not flag elevated danger because there is no nearby active fire.",correct,
+B-Q0280,mas-no_verifier,How far is the nearest wildfire from Kandy?,The nearest likely wildfire is about 3.7 km from Kandy.,"**Answer**
+The nearest wildfire is 3.7 km away from Kandy.
+
+**Situation**
+There are 4 thermal detections within 10 km of Kandy, all classified as likely vegetation fires.
+
+**Fire danger**
+Today's fire danger class is Moderate (FWI 15.8).
+
+**Hazards**
+There is a nearby active fire, with the closest hotspot 3.7 km away. The fire is spreading, with fire radiative power rising from 34.3 to 95.9 MW between the last two satellite passes.
+
+**Recommended actions**
+Monitor the fire front, prepare evacuation routes, and alert crews in the area. Prepare evacuation routes, request aerial support, and establish a safety zone.",correct,
+B-Q0122,mas-no_rules,What is the fire danger level at Ratnapura today?,The fire danger class today is low.,"**Answer**
+Today's fire danger class is Low (FWI 7.7).",correct,
+B-Q1024,mas-no_ialt,Are there any active wildfires near Kurunegala right now?,No likely wildfire is detected within 10 km of Kurunegala.,"**Answer**
+No active wildfires near Kurunegala right now.",correct,
+B-Q0757,mas-no_verifier,How far is the nearest wildfire from Ella?,The nearest likely wildfire is about 6.0 km from Ella.,"**Answer**
+The nearest wildfire is 6.0 km away from Ella.",correct,
+B-Q0305,mas-no_filter,How many likely wildfire detections are within 10 km of Sigiriya?,6 likely wildfire detection(s) within 10 km of Sigiriya.,"**Answer**
+There are 6 likely wildfire detections within 10 km of Sigiriya.",correct,
+B-Q0283,mas-no_ialt,What is the fire danger level at Kandy today?,The fire danger class today is moderate.,"**Hazards** nearby active fire: 4 likely vegetation-fire hotspot(s) within 10 km of query location: 7.2906, 80.6337; closest 3.7 km, detected 2026-10-22 09:45 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. spreading fire: Fire radiative power rose from 34.3 to 95.9 MW between the last two satellite passes (10-21 13:18 -> 10-22 09:45 UTC). Recommended actions (FFOnto vocabulary): Prepare evacuation routes; Request aerial support; Establish a safety zone.
+
+**Answer**
+Today's fire danger class is Moderate (FWI 15.8). Rule R11 also flags elevated danger because an active fire is nearby.",correct,
+B-Q0297,mas-no_rules,Are there any active wildfires near Nuwara Eliya right now?,Yes: at least one likely wildfire is within 10 km of Nuwara Eliya.,"**Answer**
+Yes, there are active wildfires near Nuwara Eliya right now.",correct,
+B-Q0880,mas-no_iors,How many likely wildfire detections are within 10 km of Nuwara Eliya?,1 likely wildfire detection(s) within 10 km of Nuwara Eliya.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.9497, 80.7891; closest 6.6 km, detected 2026-10-22 08:28 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+There is 1 likely wildfire detection within 10 km of Nuwara Eliya.",correct,
+B-Q0294,mas,Is the fire near Knuckles Range spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Hazards** nearby active fire: 5 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4500, 80.8000; closest 3.6 km, detected 2026-10-21 16:33 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire near Knuckles Range is spreading.",correct,
+B-Q0648,mas-no_verifier,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Answer**
+Yes, the satellite data contradicts what the image shows because a satellite hotspot lies 0.7 km from the image location, but the image scored fire 0.24 (below its threshold 0.57).",correct,
+B-Q0284,mas,"What hazards should crews at Kandy expect, and what should they do?","Hazards: an active fire nearby, a spreading fire, with matching actions.","**Answer**
+Crews at Kandy should expect nearby active fire and spreading fire hazards.
+
+**Hazards**
+Nearby active fire: Monitor the fire front; Prepare evacuation routes; Alert crews in the area. Spreading fire: Prepare evacuation routes; Request aerial support; Establish a safety zone.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Request aerial support; Establish a safety zone.
+
+**Supporting evidence**
+There are 4 likely vegetation-fire hotspots within 10 km of the query location, with the closest one 3.7 km away. Fire radiative power rose from 34.3 to 95.9 MW between the last two satellite passes. Today's fire danger class is Moderate (FWI 15.8). The fire danger class is not raised by a nearby fire.",correct,
+B-Q0497,mas-no_ialt,Are there any active wildfires near Athens right now?,Yes: at least one likely wildfire is within 10 km of Athens.,"**Answer**
+Yes, there is an active wildfire near Athens. Today's fire danger class is High (FWI 27.7), but rule R11 also flags elevated danger because an active fire is nearby, raising the danger to VeryHigh.",correct,
+B-Q0940,mas-no_ialt,How many likely wildfire detections are within 10 km of Kurunegala?,4 likely wildfire detection(s) within 10 km of Kurunegala.,"**Hazards** nearby active fire: 4 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4863, 80.3623; closest 7.1 km, detected 2026-10-22 09:09 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. elevated danger near active fire: FWI 43.1 (VeryHigh) on 2026-10-22T00:00:00Z at query location: 7.4863, 80.3623 with an active fire 7.1 km away; danger raised to Extreme. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+There are 4 likely wildfire detections within 10 km of Kurunegala.",correct,
+B-Q1054,mas-no_filter,How dangerous is the fire weather at the moment?,The question gives no location: the system should ask for one or report it as missing.,"**Clarification**
+Which location do you mean? The question names no place, site, coordinates or selected record, so I cannot check live fires, fire weather or hazards yet. Please give a place name or coordinates, or select a record.",correct,
+B-Q0408,mas-no_rules,What is the fire danger level at Ella today?,The fire danger class today is high.,"**Answer**
+Today's fire danger class is High (FWI 27.7).",correct,
+B-Q0061,mas-no_rules,Are there any active wildfires near Sacramento right now?,Yes: at least one likely wildfire is within 10 km of Sacramento.,"**Answer**
+Yes, there is one active wildfire near Sacramento.",correct,
+B-Q0348,mas,Is the fire near Kurunegala spreading?,No: there is no evidence that the fire is spreading.,"**Hazards** nearby active fire: 6 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4863, 80.3623; closest 4.1 km, detected 2026-10-21 05:48 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire near Kurunegala is not spreading.",correct,
+B-Q0608,mas-no_filter,Has the fire danger near Sigiriya been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.9570, 80.7600; closest 4.2 km, detected 2026-10-22 06:49 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire danger near Sigiriya has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Pre-position resources; Restrict ignition sources.",correct,
+B-Q0294,mas-no_ialt,Is the fire near Knuckles Range spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Hazards** nearby active fire: 5 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4500, 80.8000; closest 3.6 km, detected 2026-10-21 16:33 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire near Knuckles Range is spreading.",correct,
+B-Q0432,mas-no_crm,"What hazards should crews at Hambantota expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Hambantota should expect a nearby active fire and elevated danger near an active fire. They should monitor the fire front, prepare evacuation routes, alert crews in the area, pre-position resources, and restrict ignition sources.
+
+**Data gaps**
+No relevant data gaps.",correct,
+B-Q0455,mas-no_rules,Are there any active wildfires near Athens right now?,Yes: at least one likely wildfire is within 10 km of Athens.,"**Answer**
+Yes, there is one active wildfire near Athens.",correct,
+B-Q0981,mas-no_iors,Are any of the heat detections near Ella not wildfires?,"Yes: some detections are not wildfires (persistent static source, static land source, volcanic).","**Answer**
+Yes, there are heat detections near Ella that are not wildfires, including one volcanic heat source, one persistent static source, and one static land source.",correct,
+B-Q0527,mas-no_filter,How many likely wildfire detections are within 10 km of Kurunegala?,1 likely wildfire detection(s) within 10 km of Kurunegala.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4863, 80.3623; closest 5.9 km, detected 2026-10-22 07:10 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+There is 1 likely wildfire detection within 10 km of Kurunegala.",correct,
+B-Q0366,mas,Is the fire near Nuwara Eliya spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Answer**
+Yes, the fire near Nuwara Eliya is spreading. Rule R09 also indicates the presence of a nearby active fire.",correct,
+B-Q0917,mas-no_crm,Are any of the heat detections near Polonnaruwa not wildfires?,"Yes: some detections are not wildfires (low confidence, persistent static source).","**Answer**
+Yes, there is one detection near Polonnaruwa that is not a wildfire, classified as a persistent static source. Rule R09 also identifies a nearby active fire, with recommended actions to monitor the fire front, prepare evacuation routes, and alert crews in the area.",correct,
+B-Q0428,mas,How many likely wildfire detections are within 10 km of Hambantota?,1 likely wildfire detection(s) within 10 km of Hambantota.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.1240, 81.1180; closest 3.3 km, detected 2026-10-22 06:13 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. elevated danger near active fire: FWI 43.4 (VeryHigh) on 2026-10-22T00:00:00Z at query location: 6.1240, 81.1180 with an active fire 3.3 km away; danger raised to Extreme. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+There is 1 likely wildfire detection within 10 km of Hambantota.",correct,
+B-Q1054,mas,How dangerous is the fire weather at the moment?,The question gives no location: the system should ask for one or report it as missing.,"**Clarification**
+Which location do you mean? The question names no place, site, coordinates or selected record, so I cannot check live fires, fire weather or hazards yet. Please give a place name or coordinates, or select a record.",correct,
+B-Q0716,mas,"What hazards should crews at Ratnapura expect, and what should they do?","Hazards: satellite data conflicting with the image, with matching actions.","**Answer**
+Crews at Ratnapura should expect low fire danger and no active wildfires within 10 km.
+
+**Hazards**
+No SAFETY-CRITICAL hazards are identified.",wrong,
+B-Q0061,mas-no_filter,Are there any active wildfires near Sacramento right now?,Yes: at least one likely wildfire is within 10 km of Sacramento.,"**Answer**
+Yes, there is an active wildfire near Sacramento. The wildfire is 8.6 km away from the query location.",correct,
+B-Q0798,mas-no_verifier,Are there any active wildfires near Anuradhapura right now?,Yes: at least one likely wildfire is within 10 km of Anuradhapura.,"**Answer**
+Yes, there is an active wildfire near Anuradhapura.",correct,
+B-Q0945,mas,How far is the nearest wildfire from Athens?,The nearest likely wildfire is about 6.7 km from Athens.,"**Hazards** elevated danger near active fire: FWI 29.4 (High) on 2026-10-22T00:00:00Z at query location: 37.9838, 23.7275 with an active fire 6.7 km away; danger raised to VeryHigh. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+The nearest wildfire is 6.7 km from Athens.",correct,
+B-Q0282,mas-no_ialt,Is the fire near Kandy spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Hazards** nearby active fire: 4 likely vegetation-fire hotspot(s) within 10 km of query location: 7.2906, 80.6337; closest 3.7 km, detected 2026-10-22 09:45 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire near Kandy is spreading.",correct,
+B-Q0087,mas-no_filter,What is the fire danger level at Kelowna today?,The fire danger class today is low.,"**Answer**
+Today's fire danger class is Low (FWI 7.3). Rule R09 also flags a nearby active fire.",correct,
+B-Q0869,mas-no_iors,How far is the nearest wildfire from Ratnapura?,The nearest likely wildfire is about 7.1 km from Ratnapura.,"**Hazards** elevated danger near active fire: FWI 28.8 (High) on 2026-10-22T00:00:00Z at query location: 6.6828, 80.3992 with an active fire 7.1 km away; danger raised to VeryHigh. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+The nearest wildfire is 7.1 km away from Ratnapura.",correct,
+B-Q0655,mas-no_ialt,"What hazards should crews at Kelowna expect, and what should they do?","Hazards: satellite data conflicting with the image, with matching actions.","**Answer**
+Crews at Kelowna should expect no SAFETY-CRITICAL hazards based on the current evidence.",wrong,
+B-Q1055,mas-no_rules,Is the fire getting closer?,The question gives no location: the system should ask for one or report it as missing.,"**Clarification**
+Which location do you mean? The question names no place, site, coordinates or selected record, so I cannot check live fires, fire weather or hazards yet. Please give a place name or coordinates, or select a record.",correct,
+B-Q0087,mas-no_rules,What is the fire danger level at Kelowna today?,The fire danger class today is low.,"**Answer**
+Today's fire danger class is Low (FWI 7.3).",correct,
+B-Q0408,mas-no_verifier,What is the fire danger level at Ella today?,The fire danger class today is high.,"**Answer**
+Today's fire danger class is High (FWI 27.7). Rule R11 also flags elevated danger because an active fire is nearby.",correct,
+B-Q0891,mas-no_iors,How far is the nearest wildfire from Sacramento?,The nearest likely wildfire is about 7.6 km from Sacramento.,"**Hazards** elevated danger near active fire: FWI 28.9 (High) on 2026-10-22T00:00:00Z at query location: 38.5816, -121.4944 with an active fire 7.6 km away; danger raised to VeryHigh. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+The nearest wildfire is 7.6 km from Sacramento.",correct,
+B-Q0562,mas-no_rules,Has the fire danger near Monaragala been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Today's fire danger class is High (FWI 28.6). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Hazards**
+Nearby active fire: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Supporting evidence**
+NASA FIRMS within 10 km of 6.8728, 81.3507 over the last 2 days: 1 thermal detection classified as likely vegetation fire. Fire Weather Index at 6.8728, 81.3507 on 2026-10-22: FWI 28.6; today's fire danger class (from the FWI) is High.
+
+**Data gaps**
+No evidence in the knowledge graph for live hazards derived for the site.",correct,
+B-Q0569,mas-no_ialt,Has the fire danger near Hambantota been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Answer**
+Today's fire danger class is Low (FWI 7.2). Rule R11 also flags that the fire danger class is not raised by a nearby fire.
+
+**Hazards**
+Nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of the query location. Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0608,mas-no_rules,Has the fire danger near Sigiriya been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Today's fire danger class is High (FWI 28.9). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Hazards**
+Elevated danger near an active fire: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Supporting evidence**
+NASA FIRMS within 10 km of the site detected a likely vegetation fire on 2026-10-22. The Fire Weather Index at the site on 2026-10-22 indicates a High fire danger class with an FWI of 28.9.",correct,
+B-Q0300,mas-no_verifier,Is the fire near Nuwara Eliya spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Answer**
+Yes, the fire near Nuwara Eliya is spreading.",correct,
+B-Q0080,mas-no_iors,How far is the nearest wildfire from Nuwara Eliya?,The nearest likely wildfire is about 8.9 km from Nuwara Eliya.,"**Answer**
+The nearest wildfire is 8.9 km away from Nuwara Eliya.",correct,
+B-Q0667,mas-no_crm,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Answer**
+Yes, the satellite data contradicts what the image shows because a satellite hotspot lies 0.2 km from the image location and was detected 3 hours before the image was captured. Rule R09 identifies a nearby active fire with 1 likely vegetation-fire hotspot within 10 km of the query location, and the closest hotspot is 0.2 km away.",correct,
+B-Q0562,mas-no_iors,Has the fire danger near Monaragala been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.8728, 81.3507; closest 4.7 km, detected 2026-10-22 05:35 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire danger near Monaragala has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Pre-position resources; Restrict ignition sources.",correct,
+B-Q0509,mas-no_filter,Is the fire danger at Sigiriya rising over the last five days?,Fire danger has been falling.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.9570, 80.7600; closest 2.7 km, detected 2026-10-22 09:55 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger at Sigiriya is not rising over the last five days.",correct,
+B-Q0366,mas-no_iors,Is the fire near Nuwara Eliya spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Answer**
+Yes, the fire near Nuwara Eliya is spreading. Rule R09 also indicates the presence of a nearby active fire.",correct,
+B-Q0276,mas-no_rules,Is the fire near Hambantota spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Answer**
+No evidence shows that the fire near Hambantota is spreading.",wrong,
+B-Q0117,mas-no_ialt,Are there any active wildfires near Kruger Park right now?,No likely wildfire is detected within 10 km of Kruger Park.,"**Answer**
+Yes, there is one active wildfire near Kruger Park. The wildfire is located 15.9 km away from Kruger Park and was detected at 2026-10-22 09:43 UTC.",wrong,
+B-Q0824,mas-no_crm,What is the fire danger level at Kurunegala today?,The fire danger class today is moderate.,"**Answer**
+Today's fire danger class is Moderate (FWI 17.3). Rule R09 also flags a nearby active fire, with recommended actions to Monitor the fire front, Prepare evacuation routes, and Alert crews in the area.",correct,
+B-Q0300,mas-no_rules,Is the fire near Nuwara Eliya spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Answer**
+No evidence shows that the fire near Nuwara Eliya is spreading.",wrong,
+B-Q0306,mas-no_ialt,Is the fire near Sigiriya spreading?,No: there is no evidence that the fire is spreading.,"**Answer**
+No, the fire near Sigiriya is not spreading according to the evidence.
+
+**Situation**
+There are 6 likely vegetation-fire hotspots within 10 km of the query location, with the closest one 6.2 km away.
+
+**Fire danger**
+Today's fire danger class is Moderate (FWI 15.2). The fire danger has been rising over the last 5 days.
+
+**Hazards**
+Nearby active fire: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0516,mas-no_verifier,Is the fire danger at Monaragala rising over the last five days?,Fire danger has been falling.,"**Answer**
+No, the fire danger at Monaragala is not rising over the last five days; it is falling.",correct,
+B-Q0135,mas-no_filter,How far is the nearest wildfire from Kurunegala?,The nearest likely wildfire is about 8.8 km from Kurunegala.,"**Answer**
+The nearest wildfire is 8.8 km from Kurunegala.",correct,
+B-Q0087,mas,What is the fire danger level at Kelowna today?,The fire danger class today is low.,"**Answer**
+Today's fire danger class is Low (FWI 7.3). Rule R09 also flags a nearby active fire.",correct,
+B-Q0624,mas-no_iors,Has the fire danger near Badulla been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Answer**
+No, the fire danger near Badulla has not been raised because there is no nearby active fire.",correct,
+B-Q0663,mas-no_filter,Are there any active wildfires near Nuwara Eliya right now?,No likely wildfire is detected within 10 km of Nuwara Eliya.,"**Answer**
+No active wildfires near Nuwara Eliya right now.",correct,
+B-Q1052,mas-no_rules,Are there any fires nearby?,The question gives no location: the system should ask for one or report it as missing.,"**Clarification**
+Which location do you mean? The question names no place, site, coordinates or selected record, so I cannot check live fires, fire weather or hazards yet. Please give a place name or coordinates, or select a record.",correct,
+B-Q1042,mas-no_crm,What is the fire danger level at Canberra today?,The fire danger class today is very high.,"**Answer**
+Today's fire danger class is VeryHigh (FWI 43.1).",correct,
+B-Q0757,mas-no_iors,How far is the nearest wildfire from Ella?,The nearest likely wildfire is about 6.0 km from Ella.,"**Answer**
+The nearest wildfire is 6.0 km away from Ella.",correct,
+B-Q0501,mas-no_rules,Has the fire danger near Athens been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Today's fire danger class is High (FWI 27.7). Rule R11 also flags elevated danger because an active fire is nearby.",correct,
+B-Q1024,mas-no_crm,Are there any active wildfires near Kurunegala right now?,No likely wildfire is detected within 10 km of Kurunegala.,"**Answer**
+No active wildfires near Kurunegala right now.",correct,
+B-Q0504,mas-no_rules,Are there any active wildfires near Sigiriya right now?,Yes: at least one likely wildfire is within 10 km of Sigiriya.,"**Answer**
+Yes, there is one likely vegetation fire near Sigiriya.",correct,
+B-Q0949,mas-no_rules,"What hazards should crews at Athens expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Athens should expect contact with fire and burnt and unstable structures.
+
+**Hazards**
+Contact with fire: Ensure the fire is completely out and leave immediately if there is any chance of reignition. Burnt and unstable structures: Conduct a thorough inspection and avoid work around fire-damaged structures until they are certified safe by an engineer or architect.",wrong,
+B-Q0432,mas-no_verifier,"What hazards should crews at Hambantota expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Hambantota should expect nearby active fire and elevated danger near an active fire.",partial,
+B-Q0645,mas-no_rules,Are there any active wildfires near Kruger Park right now?,No likely wildfire is detected within 10 km of Kruger Park.,"**Answer**
+Yes, there is one active wildfire near Kruger Park right now.",wrong,
+B-Q0497,mas-no_verifier,Are there any active wildfires near Athens right now?,Yes: at least one likely wildfire is within 10 km of Athens.,"**Answer**
+Yes, there is an active wildfire near Athens.",correct,
+B-Q0300,mas-no_filter,Is the fire near Nuwara Eliya spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Answer**
+Yes, the fire near Nuwara Eliya is spreading. Rule R09 also indicates the presence of a nearby active fire.",correct,
+B-Q0798,mas-no_iors,Are there any active wildfires near Anuradhapura right now?,Yes: at least one likely wildfire is within 10 km of Anuradhapura.,"**Answer**
+Yes, there is an active wildfire near Anuradhapura. Rule R11 also flags elevated danger near the active fire.",correct,
+B-Q0624,mas-no_crm,Has the fire danger near Badulla been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Answer**
+No, the fire danger near Badulla has not been raised because of a nearby fire.",correct,
+B-Q0416,mas-no_crm,Has the fire danger near Anuradhapura been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Yes, the fire danger near Anuradhapura has been raised because of a nearby fire. Rule R09 identifies a nearby active fire, and Rule R11 flags elevated danger due to the presence of an active fire. Recommended actions include monitoring the fire front, preparing evacuation routes, alerting crews in the area, pre-positioning resources, and restricting ignition sources.
+
+**Recommended actions**
+Recommended actions: Alert crews in the area; Pre-position resources.",correct,
+B-Q0350,mas-no_filter,"What hazards should crews at Kurunegala expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Kurunegala should expect a nearby active fire and should take the recommended actions to mitigate this hazard.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0428,mas-no_verifier,How many likely wildfire detections are within 10 km of Hambantota?,1 likely wildfire detection(s) within 10 km of Hambantota.,"**Answer**
+There is 1 likely wildfire detection within 10 km of Hambantota.",correct,
+B-Q0215,mas-no_verifier,How many likely wildfire detections are within 10 km of Knuckles Range?,5 likely wildfire detection(s) within 10 km of Knuckles Range.,"**Answer**
+There are 5 likely wildfire detections within 10 km of Knuckles Range.",correct,
+B-Q0704,mas-no_ialt,Are there any active wildfires near Ella right now?,No likely wildfire is detected within 10 km of Ella.,"**Answer**
+Yes, there is one active wildfire near Ella. The wildfire is located 23.5 km away from Ella and was detected at 6.810, 81.252 on 2026-10-22 07:01 UTC.",wrong,
+B-Q0757,mas-no_filter,How far is the nearest wildfire from Ella?,The nearest likely wildfire is about 6.0 km from Ella.,"**Answer**
+The nearest wildfire is 6.0 km away from Ella.",correct,
+B-Q0285,mas,Are there any active wildfires near Kelowna right now?,Yes: at least one likely wildfire is within 10 km of Kelowna.,"**Answer**
+Yes, there are active wildfires near Kelowna right now.",correct,
+B-Q0946,mas-no_verifier,How many likely wildfire detections are within 10 km of Athens?,2 likely wildfire detection(s) within 10 km of Athens.,"**Answer**
+There are 2 likely wildfire detections within 10 km of Athens.",correct,
+B-Q0949,mas-no_crm,"What hazards should crews at Athens expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Athens should expect hazards from a nearby active fire and elevated fire danger, and they should monitor the fire front, prepare evacuation routes, alert crews in the area, pre-position resources, and restrict ignition sources.",correct,
+B-Q0732,mas-no_ialt,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict what the image shows.",correct,
+B-Q1040,mas-no_ialt,Are there any active wildfires near Canberra right now?,No likely wildfire is detected within 10 km of Canberra.,"**Answer**
+No active wildfires near Canberra right now.",correct,
+B-Q0153,mas-no_filter,Are there any active wildfires near Ella right now?,Yes: at least one likely wildfire is within 10 km of Ella.,"**Answer**
+Yes, there are active wildfires near Ella right now. Rule R09 flags a nearby active fire, and Rule R10 flags a spreading fire.",correct,
+B-Q0135,mas-no_iors,How far is the nearest wildfire from Kurunegala?,The nearest likely wildfire is about 8.8 km from Kurunegala.,"**Answer**
+The nearest wildfire is 8.8 km from Kurunegala.",correct,
+B-Q0483,mas-no_ialt,Are there any active wildfires near Polonnaruwa right now?,Yes: at least one likely wildfire is within 10 km of Polonnaruwa.,"**Answer**
+Yes, there is an active wildfire near Polonnaruwa.
+
+**Situation**
+There is one thermal detection classified as a likely vegetation fire within 10 km of Polonnaruwa, detected at 7.977, 81.031 on 2026-10-22 06:26 UTC.
+
+**Fire danger**
+Today's fire danger class is Moderate (FWI 15.3). Rule R11 does not flag elevated danger because there is no nearby active fire that raises the danger class.
+
+**Hazards**
+There is a nearby active fire within 10 km of Polonnaruwa, detected at 7.977, 81.031 on 2026-10-22 06:26 UTC.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0155,mas-no_verifier,How many likely wildfire detections are within 10 km of Ella?,2 likely wildfire detection(s) within 10 km of Ella.,"**Answer**
+There are 2 likely wildfire detections within 10 km of Ella.",correct,
+B-Q0953,mas-no_filter,"What hazards should crews at Nuwara Eliya expect, and what should they do?",No rule-based fire hazard applies at this location.,"**Answer**
+Crews at Nuwara Eliya should expect nearby active fires and take the recommended actions.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",wrong,
+B-Q0641,mas-no_filter,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0121-r12-img; closest 0.3 km, detected 2026-10-22 10:51 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the satellite data contradicts what the image shows because a satellite hotspot lies 0.3 km from the image location.",correct,
+B-Q1055,mas-no_ialt,Is the fire getting closer?,The question gives no location: the system should ask for one or report it as missing.,"**Clarification**
+Which location do you mean? The question names no place, site, coordinates or selected record, so I cannot check live fires, fire weather or hazards yet. Please give a place name or coordinates, or select a record.",correct,
+B-Q0569,mas,Has the fire danger near Hambantota been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Answer**
+Today's fire danger class is Low (FWI 7.2). Rule R11 also flags that the fire danger class is not raised by a nearby fire.
+
+**Hazards**
+Nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of the query location. Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0516,mas-no_ialt,Is the fire danger at Monaragala rising over the last five days?,Fire danger has been falling.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.8728, 81.3507; closest 5.4 km, detected 2026-10-22 07:19 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger at Monaragala is not rising over the last five days.",correct,
+B-Q0156,mas-no_filter,Is the fire near Ella spreading?,"Yes, the fire is spreading (its radiative power grew between satellite passes).","**Answer**
+Yes, the fire near Ella is spreading. There are two likely vegetation-fire hotspots within 10 km of the query location, indicating a nearby active fire.",correct,
+B-Q0501,mas-no_verifier,Has the fire danger near Athens been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Yes, the fire danger near Athens has been raised because of a nearby fire.",correct,

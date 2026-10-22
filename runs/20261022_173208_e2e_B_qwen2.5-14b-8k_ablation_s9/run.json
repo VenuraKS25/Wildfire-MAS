@@ -1,0 +1,34 @@
+{
+  "part": "B",
+  "systems": [
+    "mas",
+    "mas-no_iors",
+    "mas-no_crm",
+    "mas-no_ialt",
+    "mas-no_verifier",
+    "mas-no_filter",
+    "mas-no_rules"
+  ],
+  "dataset": "eval/datasets/partB_seed9/golden_partB.jsonl",
+  "split": "test",
+  "limit": 120,
+  "qtypes": null,
+  "answer_model": "qwen2.5:14b-8k",
+  "judge_model": "gpt-oss:20b-8k",
+  "example_pool": "all",
+  "k": 8,
+  "context_window": 8192,
+  "t2s_engine": "compact",
+  "started": "2026-10-22T16:23:44",
+  "finished": "2026-10-22T17:32:08",
+  "throughput": {
+    "mas": 699.0,
+    "mas-no_iors": 742.5,
+    "mas-no_crm": 721.8,
+    "mas-no_ialt": 694.0,
+    "mas-no_verifier": 886.0,
+    "mas-no_filter": 675.3,
+    "mas-no_rules": 780.5
+  },
+  "graded_at": "2026-10-22T18:43:57"
+}

@@ -359,7 +359,7 @@
       "kind": "kg",
       "source": "CQL02",
       "summary": "CQL02 (Which live hazards were derived for a site, by which rule, from which evidence, and what actions mitigate them?) for Kandy, Central Province, Sri Lanka:\nno evidence in the knowledge graph",
-      "query": "PREFIX ffo: <http://purl.org/ffonto#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?hz ?hazard ?rule ?explanation ?raised (GROUP_CONCAT(DISTINCT ?ev; separator=\" \") AS ?evidence)\n       (GROUP_CONCAT(DISTINCT ?actionLabel; separator=\" | \") AS ?actions)\nWHERE {\n  ?hz a ffo:LiveHazard ; ffo:affectsSite <http://purl.org/ffonto/data/querysite/465a448fe2ba> ; ffo:hazardType ?ht ; ffo:derivedByRule ?rule ;\n      ffo:explanation ?explanation .\n  ?ht skos:prefLabel ?hazard .\n  OPTIONAL { ?hz ffo:supportedBy ?ev }\n  OPTIONAL { ?hz ffo:raisedDangerClass/skos:prefLabel ?raised }\n  OPTIONAL { ?ht ffo:mitigatedBy/skos:prefLabel ?actionLabel }\n}\nGROUP BY ?hz ?hazard ?rule ?explanation ?raised\nORDER BY ?rule\nLIMIT 500",
+      "query": "PREFIX ffonto: <http://purl.org/ffonto#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nSELECT ?hz ?hazard ?rule ?explanation ?raised (GROUP_CONCAT(DISTINCT ?ev; separator=\" \") AS ?evidence)\n       (GROUP_CONCAT(DISTINCT ?actionLabel; separator=\" | \") AS ?actions)\nWHERE {\n  ?hz a ffonto:LiveHazard ; ffonto:affectsSite <http://purl.org/ffonto/data/querysite/465a448fe2ba> ; ffonto:hazardType ?ht ; ffonto:derivedByRule ?rule ;\n      ffonto:explanation ?explanation .\n  ?ht skos:prefLabel ?hazard .\n  OPTIONAL { ?hz ffonto:supportedBy ?ev }\n  OPTIONAL { ?hz ffonto:raisedDangerClass/skos:prefLabel ?raised }\n  OPTIONAL { ?ht ffonto:mitigatedBy/skos:prefLabel ?actionLabel }\n}\nGROUP BY ?hz ?hazard ?rule ?explanation ?raised\nORDER BY ?rule\nLIMIT 500",
       "safety_critical": false,
       "step": "s5",
       "data": []
@@ -369,7 +369,7 @@
       "kind": "kg",
       "source": "CQL04",
       "summary": "CQL04 (Which live fire events (hotspot clusters) are near a site, how large are they and are they growing?) for Kandy, Central Province, Sri Lanka:\nno evidence in the knowledge graph",
-      "query": "PREFIX ffo: <http://purl.org/ffonto#>\nSELECT ?ev ?firstSeen ?lastSeen ?count ?totalFrp ?growth\nWHERE {\n  ?ev a ffo:LiveFireEvent ; ffo:nearSite <http://purl.org/ffonto/data/querysite/465a448fe2ba> ; ffo:firstSeen ?firstSeen ; ffo:lastSeen ?lastSeen ;\n      ffo:hotspotCount ?count ; ffo:totalFrpMW ?totalFrp .\n  OPTIONAL { ?hz ffo:affectsEvent ?ev ; ffo:frpGrowthRatio ?growth }\n}\nORDER BY DESC(?lastSeen)\nLIMIT 500",
+      "query": "PREFIX ffonto: <http://purl.org/ffonto#>\nSELECT ?ev ?firstSeen ?lastSeen ?count ?totalFrp ?growth\nWHERE {\n  ?ev a ffonto:LiveFireEvent ; ffonto:nearSite <http://purl.org/ffonto/data/querysite/465a448fe2ba> ; ffonto:firstSeen ?firstSeen ; ffonto:lastSeen ?lastSeen ;\n      ffonto:hotspotCount ?count ; ffonto:totalFrpMW ?totalFrp .\n  OPTIONAL { ?hz ffonto:affectsEvent ?ev ; ffonto:frpGrowthRatio ?growth }\n}\nORDER BY DESC(?lastSeen)\nLIMIT 500",
       "safety_critical": false,
       "step": "s6",
       "data": []

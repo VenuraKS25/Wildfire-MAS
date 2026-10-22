@@ -23,6 +23,7 @@ class Deps:
     settings: Any
     catalog: CQCatalog
     core_cqs: dict = field(default_factory=dict)    # FFOnto CQ01-CQ26 (ffonto-v2), id -> {title, focus, ...}
+    t2s_catalog: Any = None                          # compact text-to-SPARQL cards (loaded on first use)
 
 
 def short(v: Any) -> str:
@@ -139,14 +140,19 @@ async def live_data_agent(step: PlanStep, req: Request, ctx: dict, led: Evidence
             return r
         f = await d.bus.call("weather.fwi", {"lat": ctx["lat"], "lon": ctx["lon"], "site": ctx.get("site")})
         t = f["today"]
+        from ..live.trend import sentence as trend_sentence
+
         trend = ", ".join(f"{x['date'][5:]}: {x['fwi']:.1f}" for x in f["trend"])
         ctx["danger"] = f["danger"]
+        # the trend direction is decided by code (least squares, 10 % dead band), not left to the writer
+        direction = trend_sentence([x["fwi"] for x in f["trend"]], [x["date"][5:] for x in f["trend"]]) \
+            if len(f["trend"]) >= 3 else ""
         r.evidence.append(led.add(Evidence(
             led.new_id("live"), "live",
-            f"Fire Weather Index at {ctx.get('label')} on {t['date']}: FWI {t['fwi']:.1f} (danger class "
-            f"{f['danger']}); FFMC {t['ffmc']:.1f}, DMC {t['dmc']:.1f}, DC {t['dc']:.1f}, ISI {t['isi']:.1f}, "
-            f"BUI {t['bui']:.1f}; noon weather {t['temp']:.1f} C, RH {t['rh']:.0f}%, wind {t['wind']:.0f} km/h, "
-            f"24 h rain {t['rain']:.1f} mm. FWI last days: {trend}.",
+            f"Fire Weather Index at {ctx.get('label')} on {t['date']}: FWI {t['fwi']:.1f}; today's fire danger "
+            f"class (from the FWI) is {f['danger']}. FFMC {t['ffmc']:.1f}, DMC {t['dmc']:.1f}, DC {t['dc']:.1f}, "
+            f"ISI {t['isi']:.1f}, BUI {t['bui']:.1f}; noon weather {t['temp']:.1f} C, RH {t['rh']:.0f}%, wind "
+            f"{t['wind']:.0f} km/h, 24 h rain {t['rain']:.1f} mm. FWI last days: {trend}. {direction}".strip(),
             f"{f['source']}", step.id, f)))
         return r
 
@@ -160,6 +166,8 @@ async def live_data_agent(step: PlanStep, req: Request, ctx: dict, led: Evidence
     day_ladder = sorted({days, *[int(x) for x in d.settings.get("iors.day_ladder", [1, 2, 5]) if int(x) >= days]})
     max_rounds = int(d.settings.get("iors.max_rounds", 3))
     attempts = [(rad, days) for rad in radii] + [(radii[-1], dd) for dd in day_ladder if dd > days]
+    if not d.settings.get("ablation.iors", True):
+        attempts = [(radii[0], days)]          # ablation: a single fixed search
     out = None
     tried = []
     for rad, dd in attempts[: max(max_rounds, 1) + 1]:
@@ -182,13 +190,17 @@ def _hotspot_evidence(led: EvidenceLedger, out: dict, step_id: str, ctx: dict, t
     lines = [f"NASA FIRMS ({', '.join(out['sources'])}) {where} over the last {out.get('_days', out['days'])} day(s): "
              f"{out['total']} thermal detection(s), {out['likely_wildfire']} classified as likely vegetation fire. "
              f"Categories: {cats}."]
+    if out.get("by_context"):
+        lines.append("Likely kind of fire (land cover / protected areas): " + ", ".join(
+            f"{k.replace('_', ' ')}: {v}" for k, v in out["by_context"].items()) + ".")
     if tried and len(tried) > 1:
         lines.append("Search widened step by step: " + "; ".join(tried) + ".")
     for h in out["hotspots"][:8]:
         dist = f", {haversine_km(lat, lon, h['latitude'], h['longitude']):.1f} km away" if lat is not None else ""
         lines.append(f"- {h['acq_datetime'][:16].replace('T', ' ')} UTC at {h['latitude']:.3f}, {h['longitude']:.3f}"
                      f"{dist}; {h['category'].replace('_', ' ')}; FRP {h['frp'] if h['frp'] is not None else 'n/a'} MW; "
-                     f"confidence {h['confidence_raw']} ({h['source']}). Reason: {h['reasons'][0] if h['reasons'] else ''}")
+                     f"confidence {h['confidence_raw']} ({h['source']}). Reason: {h['reasons'][0] if h['reasons'] else ''}"
+                     + (f". Where: {h['enrichment']['summary']}" if h.get("enrichment") else ""))
     if out.get("truncated"):
         lines.append(f"... {out['truncated']} more detections not listed.")
     return Evidence(led.new_id("live"), "live", "\n".join(lines),
@@ -203,26 +215,90 @@ async def risk_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLedge
         return r
     out = await d.bus.call("kg.run_rules", {})
     site = ctx.get("site")
-    hazards = [h for h in out["hazards"] if not site or h.get("site") == site]
-    if not site:
-        hazards = hazards[:10]
+    hazards = [h for h in out["hazards"] if _relevant(h, req, ctx, d)] if site else out["hazards"][:10]
+    dropped = [f"{h.get('rule')} {h.get('type')} site={short(h.get('site'))}" for h in out["hazards"] if h not in hazards]
     r.notes.append(f"rules derived {dict(out['derived'])}; {len(hazards)} relevant to this request")
+    if dropped:
+        r.notes.append("hazards for other sites (not used): " + "; ".join(dropped[:8]))
     r.notes += out.get("warnings", [])
     types = []
+    actions = await _actions_for({h["type"] for h in hazards}, d)
     for h in hazards:
         types.append(h["type"])
+        act = actions.get(h["type"])
+        # the actions travel inside the safety-critical item, so they survive packing and the verifier's append
         r.evidence.append(led.add(Evidence(
             led.new_id("rule", h["rule"]), "rule",
-            f"[{h['rule']}] {re.sub(r'(?<!^)(?=[A-Z])', ' ', h['type']).lower()}: {h['explanation']}",
-            f"rule {h['rule']} over the live graph", step.id, h, safety_critical=True, concepts=[h["type"]])))
-    if not hazards:
+            f"[{h['rule']}] {_words(h['type'])}: {str(h['explanation']).rstrip('. ')}."
+            + (f" Recommended actions (FFOnto vocabulary): {'; '.join(act)}." if act else ""),
+            f"rule {h['rule']} over the live graph", step.id, {**h, "actions": act or []},
+            safety_critical=True, concepts=[h["type"]])))
+    # closed-world statement over the rules that ran: a rule that did not fire is an answer ("no"), not a gap
+    label = ctx.get("label") or "this area"
+    near = d.settings.get("rules.R09_near_km")
+    checks = [("R09", "NearbyActiveFire", f"no likely wildfire within {near} km"),
+              ("R10", "SpreadingFire", "no evidence that a fire is spreading (no growth in fire radiative power "
+                                       "between satellite passes)"),
+              ("R11", "ElevatedDangerNearActiveFire", "the fire danger class is not raised by a nearby fire")]
+    if req.record:
+        checks.append(("R12", "SatelliteSceneConflict", "the satellite data does not contradict the image"))
+    fired = set(types)
+    warned = {rule for rule, _, _ in checks if any(rule in str(w) for w in out.get("warnings", []))}
+    # a rule that could not run (missing inputs: it left a warning) is a data gap, never an "absent" hazard
+    negatives = [f"{rule}: {text}" for rule, t, text in checks if t not in fired and rule not in warned]
+    if warned - {h["rule"] for h in hazards}:
         r.evidence.append(led.add(Evidence(
             led.new_id("kg"), "kg",
-            f"Live rules R09-R12 derived no hazard for {ctx.get('label') or 'this area'} "
-            f"(R09 radius {d.settings.get('rules.R09_near_km')} km).",
-            "rules R09-R12", step.id, out)))
+            "No evidence in the knowledge graph for rule(s) " + ", ".join(sorted(warned)) + ": the rule could not be "
+            "evaluated (missing input data), so these hazards are unknown.", "rules R09-R12", step.id,
+            out.get("warnings"))))
+    if negatives:
+        r.evidence.append(led.add(Evidence(
+            led.new_id("kg"), "kg",
+            f"Rule check for {label}: rules R09-R12 were evaluated on the current live data. "
+            + ("Rules that fired: " + ", ".join(sorted({h['rule'] for h in hazards})) + ". " if hazards else
+               "No rule fired. ")
+            + "Rules that did not fire, so these hazards are absent: " + "; ".join(negatives) + ".",
+            "rules R09-R12", step.id, {"fired": sorted(fired),
+                                       "not_fired": [c[0] for c in checks if c[1] not in fired and c[0] not in warned]})))
     ctx["hazard_types"] = sorted(set(types))
     return r
+
+
+def _relevant(h: dict, req: Request, ctx: dict, d: Deps) -> bool:
+    """Does a derived hazard concern this request? The query site, the selected record's own site, the record
+    itself, or (when the hazard carries coordinates) a point within the R09 distance of the query location."""
+    sites = {ctx.get("site"), ctx.get("record_site")} - {None}
+    if h.get("site") in sites:
+        return True
+    if req.record and (h.get("record") == req.record or short(req.record) in str(h.get("explanation", ""))):
+        return True
+    lat, lon = h.get("lat"), h.get("lon")
+    if lat is not None and lon is not None and ctx.get("lat") is not None:
+        try:
+            return haversine_km(float(ctx["lat"]), float(ctx["lon"]), float(lat), float(lon)) \
+                <= float(d.settings.get("rules.R09_near_km") or 10)
+        except (TypeError, ValueError):
+            return False
+    return False
+
+
+def _words(t: str) -> str:
+    return re.sub(r"(?<!^)(?=[A-Z])", " ", t).lower()
+
+
+async def _actions_for(types: set[str], d: Deps) -> dict[str, list[str]]:
+    """Mitigating actions per hazard type from the SKOS vocabulary (ffonto:mitigatedBy, CQL06)."""
+    base = d.settings.get("ontology.vocab", "http://purl.org/ffonto/vocab#")
+    out: dict[str, list[str]] = {}
+    for t in sorted(types):
+        try:
+            res = await d.bus.call("kg.run_cq", {"cq_id": "CQL06", "params": {"hazard": base + t}})
+            labels = [str(x.get("actionLabel")) for x in res.get("rows") or [] if x.get("actionLabel")]
+            out[t] = list(dict.fromkeys(labels))[:5]
+        except Exception:  # noqa: BLE001 - actions are an addition; the hazard itself is still reported
+            out[t] = []
+    return out
 
 
 # ============================================================================ KG
@@ -237,6 +313,13 @@ def _cq_params(cq, req: Request, ctx: dict, step: PlanStep) -> dict:
             p[name] = ctx.get(name)
         elif name == "radius_km" and ctx.get("hotspot_radius_km"):
             p[name] = ctx["hotspot_radius_km"]
+    # CQs that take a bounding box (e.g. CQL07): build it around the location, same radius as the hotspot search
+    if {"lat_min", "lat_max", "lon_min", "lon_max"} <= set(cq.params) and ctx.get("lat") is not None \
+            and "lat_min" not in p:
+        from ..live.geo import bbox_around
+
+        w, s, e, n = bbox_around(float(ctx["lat"]), float(ctx["lon"]), float(ctx.get("hotspot_radius_km") or 25))
+        p.update(lat_min=s, lat_max=n, lon_min=w, lon_max=e)
     return {k: v for k, v in p.items() if v is not None}
 
 
@@ -255,7 +338,7 @@ async def kg_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLedger,
         out = await d.bus.call("kg.run_cq", {"cq_id": cq_id, "params": params})
         rounds = [f"{cq_id} {params}: {out.get('sufficiency', out.get('errors'))}"]
         # IORS: walk the CQ's relaxation ladder until sufficient
-        if out.get("ok") and not out.get("sufficient") and cq.relax:
+        if out.get("ok") and not out.get("sufficient") and cq.relax and d.settings.get("ablation.iors", True):
             for name, ladder in cq.relax.items():
                 cur = params.get(name, cq.params.get(name, {}).get("default"))
                 for val in [v for v in ladder if cur is None or v > cur]:
@@ -275,9 +358,65 @@ async def kg_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLedger,
         r.evidence.append(led.add(Evidence(led.new_id("kg"), "kg", summary, cq_id, step.id,
                                            out["rows"], out.get("sparql"))))
         return r
-    if d.core_cqs:
+    engine = str(d.settings.get("t2s.engine", "compact"))
+    if engine == "compact":
+        r = await _compact_text2sparql(step, req, ctx, led, d, r)
+        if r.ok or not (d.settings.get("t2s.second_chance", False) and d.core_cqs):
+            return r
+        r.ok, r.error = True, None
+        r.notes.append("compact generator failed; second chance with ffonto-v2 plus")
+        return await _ffonto_text2sparql(step, req, ctx, led, d, r)
+    if engine == "ffonto" and d.core_cqs:
         return await _ffonto_text2sparql(step, req, ctx, led, d, r)
     return await _nl_to_sparql(step, req, ctx, led, d, r)
+
+
+async def _compact_text2sparql(step, req, ctx, led, d: Deps, r: StepResult) -> StepResult:
+    """No CQ fits: compact text-to-SPARQL (kg/t2s_compact.py) - retrieved cards, pruned rules, compressed
+    example, pointer cards, prompt within `t2s.budget_share` of the context window, code-bound context,
+    static check, one repair."""
+    import json as _json
+
+    from ..kg.t2s_compact import Catalog, generate
+    from ..live.geo import bbox_around
+
+    if d.t2s_catalog is None:
+        d.t2s_catalog = Catalog.from_dict(await d.bus.call("kg.schema_catalog", {}))
+    given = step.params.get("cq_params", {}) or {}
+    bbox = None
+    if ctx.get("lat") is not None and ctx.get("lon") is not None:
+        bbox = bbox_around(float(ctx["lat"]), float(ctx["lon"]), float(ctx.get("hotspot_radius_km") or 10))
+    gctx = {"record": req.record, "site": ctx.get("site"), "event": given.get("event") or ctx.get("eventCode"),
+            "date": given.get("date"), "bbox": bbox}
+    window = int(d.settings.get("llm.context_window", 8192))
+    share = float(d.settings.get("t2s.budget_share", 0.35))
+    mode = str(d.settings.get("t2s.mode", "write"))
+
+    async def chat(system, user):
+        return await d.llm.chat_json("sparql", system, user)
+
+    async def run(q):
+        return await d.bus.call("kg.run_sparql", {"query": q})
+
+    out = await generate(step.params.get("question") or req.question, d.t2s_catalog, chat, run, gctx,
+                         hints=step.params.get("hints") or [], intent=step.params.get("intent"), mode=mode,
+                         context_window=window, budget_share=share,
+                         max_repairs=int(d.settings.get("t2s.max_repairs", 1)))
+    st = out.get("prompt_stats") or {}
+    r.notes.append(f"compact text-to-SPARQL ({out.get('mode_used') or mode}): prompt ≈{st.get('est_tokens')} tokens "
+                   f"= {st.get('share_of_window', 0):.0%} of {window}; kept {len(st.get('kept', []))} blocks, "
+                   f"dropped {len(st.get('dropped', []))}; {len(out.get('attempts', []))} attempt(s)")
+    r.notes.append("T2S " + _json.dumps({"attempts": len(out.get("attempts", [])), "mode": out.get("mode_used"),
+                                         "est_tokens": st.get("est_tokens"), "share": st.get("share_of_window"),
+                                         "dropped": st.get("dropped", []), "problems": out.get("problems", [])[:4]}))
+    if not out.get("ok"):
+        r.ok, r.error = False, "compact text-to-SPARQL failed: " + "; ".join(out.get("problems") or [])[:300]
+        return r
+    r.evidence.append(led.add(Evidence(
+        led.new_id("kg"), "kg", "Generated query result (no CQ matched):\n" +
+        (rows_text(out["rows"]) if out["rows"] else "no evidence in the knowledge graph"),
+        "compact text-to-SPARQL", step.id, out["rows"], out.get("sparql"))))
+    return r
 
 
 async def _core_cq(cq_id, step, req, ctx, led, d: Deps, r: StepResult) -> StepResult:
@@ -338,7 +477,7 @@ async def _nl_to_sparql(step, req, ctx, led, d: Deps, r: StepResult) -> StepResu
           ?t a ?type . OPTIONAL {{ ?t rdfs:label ?label }} FILTER(isIRI(?t)) }} }} LIMIT 400"""})
     vocab = "\n".join(f"{row['t']} ({short(row['type'])})" for row in terms.get("rows", []))
     ns = d.settings.ns
-    user = (f"Prefixes: ffo: <{ns['ffo']}> ffv: <{ns['ffv']}>\nTerms:\n{vocab}\n\n"
+    user = (f"Prefixes: ffonto: <{ns['ffo']}> ffontov: <{ns['ffv']}>\nTerms:\n{vocab}\n\n"
             f"Selected record: {req.record or 'none'}; site: {ctx.get('site') or 'none'}\n"
             f"Question: {step.params.get('question') or req.question}")
     q = (await d.llm.chat_json("sparql", SPARQL_SYSTEM, user)).get("sparql", "")
@@ -369,7 +508,7 @@ async def rag_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLedger
     hits = (await d.bus.call("rag.search", {"query": query, "k": k}))["hits"]
     kept = hits
     # CRAG-style grading + one rewrite (IORS for documents)
-    if hits:
+    if hits and d.settings.get("ablation.iors", True):
         try:
             listing = "\n".join(f"[{h['id']}] {h.get('text', '')[:500]}" for h in hits)
             g = await d.llm.chat_json("rag_grader", RAG_GRADER_SYSTEM, f"Question: {req.question}\n\n{listing}")
@@ -411,10 +550,10 @@ async def rag_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLedger
         try:  # ontology facts are a bonus: a failure here must not fail the document step
             o = await d.bus.call("kg.run_sparql", {"query": f"""
                 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-                PREFIX ffo: <{d.settings.ns['ffo']}>
+                PREFIX ffonto: <{d.settings.ns['ffo']}>
                 SELECT ?c ?label ?def (GROUP_CONCAT(DISTINCT ?al; separator="; ") AS ?actions) WHERE {{
                   ?c skos:prefLabel ?label . OPTIONAL {{ ?c skos:definition ?def }}
-                  OPTIONAL {{ ?c ffo:mitigatedBy/skos:prefLabel ?al }}
+                  OPTIONAL {{ ?c ffonto:mitigatedBy/skos:prefLabel ?al }}
                   FILTER(REGEX(STR(?label), "{rx}", "i")) }} GROUP BY ?c ?label ?def LIMIT 12"""})
         except ToolError as e:
             o = {}

@@ -1,5 +1,5 @@
 @prefix ffonto:  <http://purl.org/ffonto#> .
-@prefix ffv:  <http://purl.org/ffonto/vocab#> .
+@prefix ffontov:  <http://purl.org/ffonto/vocab#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -140,6 +140,36 @@ ffonto:derivedAt a owl:DatatypeProperty ; rdfs:label "derived at"@en ; rdfs:doma
     rdfs:comment "When the rule engine derived the hazard."@en .
 ffonto:isQueryLocation a owl:DatatypeProperty ; rdfs:label "is query location"@en ; rdfs:domain ffonto:Site ; rdfs:range xsd:boolean ;
     rdfs:comment "True for sites registered from a user question (place name, coordinates or a record's centre point)."@en .
+
+# ---- hotspot enrichment: where it is and what is likely burning ----------------
+ffonto:ProtectedArea a owl:Class ; rdfs:label "Protected area"@en ;
+    rdfs:comment "A national park, sanctuary or reserve from an offline boundary layer (e.g. WDPA)."@en .
+ffonto:ForestArea a owl:Class ; rdfs:label "Forest area"@en ;
+    rdfs:comment "A named forest or forest reserve from an offline boundary layer."@en .
+ffonto:designation a owl:DatatypeProperty ; rdfs:label "designation"@en ; rdfs:range xsd:string ;
+    rdfs:comment "Designation of a protected area (e.g. National Park, Forest Reserve)."@en .
+ffonto:withinProtectedArea a owl:ObjectProperty ; rdfs:label "within protected area"@en ;
+    rdfs:domain ffonto:SatelliteHotspot ; rdfs:range ffonto:ProtectedArea .
+ffonto:withinForest a owl:ObjectProperty ; rdfs:label "within forest"@en ;
+    rdfs:domain ffonto:SatelliteHotspot ; rdfs:range ffonto:ForestArea .
+ffonto:inProvince a owl:DatatypeProperty ; rdfs:label "in province"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:string .
+ffonto:inDistrict a owl:DatatypeProperty ; rdfs:label "in district"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:string .
+ffonto:inDivision a owl:DatatypeProperty ; rdfs:label "in division"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:string ;
+    rdfs:comment "Third administrative level (e.g. Divisional Secretariat)."@en .
+ffonto:nearestPlace a owl:DatatypeProperty ; rdfs:label "nearest place"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:string .
+ffonto:nearestPlaceKm a owl:DatatypeProperty ; rdfs:label "nearest place distance (km)"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:double .
+ffonto:locationDescription a owl:DatatypeProperty ; rdfs:label "location description"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:string ;
+    rdfs:comment "Human-readable position, e.g. '4.2 km NE of Ella'."@en .
+ffonto:locationUncertaintyM a owl:DatatypeProperty ; rdfs:label "location uncertainty (m)"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:double ;
+    rdfs:comment "Nominal sensor pixel size: the fire lies somewhere within this distance of the point."@en .
+ffonto:landCoverClass a owl:ObjectProperty ; rdfs:label "land cover class"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range skos:Concept ;
+    rdfs:comment "Dominant land cover around the detection (ffontov:LandCoverScheme, ESA WorldCover classes)."@en .
+ffonto:wildlandShare a owl:DatatypeProperty ; rdfs:label "wildland share"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:double ;
+    rdfs:comment "Share of tree, shrub, grass, wetland and mangrove cover around the detection (0-1)."@en .
+ffonto:elevationM a owl:DatatypeProperty ; rdfs:label "elevation (m)"@en ; rdfs:domain ffonto:SatelliteHotspot ; rdfs:range xsd:double .
+ffonto:fireContext a owl:ObjectProperty ; rdfs:label "fire context"@en ; rdfs:domain ffonto:HotspotClassification ; rdfs:range skos:Concept ;
+    rdfs:comment "Likely kind of fire from land cover and protected areas (ffontov:FireContextScheme)."@en .
+ffonto:fireContextReason a owl:DatatypeProperty ; rdfs:label "fire context reason"@en ; rdfs:domain ffonto:HotspotClassification ; rdfs:range xsd:string .
 
 # ---- geometry (GeoSPARQL) ----------------------------------------------------
 geo:hasGeometry a owl:ObjectProperty .

@@ -83,3 +83,46 @@ ffontov:RestrictIgnitionSources a skos:Concept ; skos:inScheme ffontov:ActionSch
     rdfs:label "Restrict ignition sources"@en ; skos:prefLabel "Restrict ignition sources"@en .
 ffontov:VerifyOnScene a skos:Concept ; skos:inScheme ffontov:ActionScheme ;
     rdfs:label "Verify on scene (drone or ground check)"@en ; skos:prefLabel "Verify on scene (drone or ground check)"@en .
+
+# --- fire context (hotspot enrichment) ---------------------------------------
+ffontov:FireContextScheme a skos:ConceptScheme ;
+    rdfs:label "Fire context"@en ; skos:prefLabel "Fire context"@en ;
+    skos:definition "Likely kind of a vegetation-fire detection, from land cover and protected-area boundaries. A likelihood with reasons, not ground truth."@en .
+ffontov:FireContext_wildfire_likely a skos:Concept ; skos:inScheme ffontov:FireContextScheme ;
+    rdfs:label "Wildfire likely"@en ; skos:prefLabel "Wildfire likely"@en ; skos:definition "Inside a protected area or forest, or mostly wildland cover (tree, shrub, grass, wetland, mangrove)."@en .
+ffontov:FireContext_agricultural_burning_likely a skos:Concept ; skos:inScheme ffontov:FireContextScheme ;
+    rdfs:label "Agricultural burning likely"@en ; skos:prefLabel "Agricultural burning likely"@en ; skos:definition "Mostly cropland around the detection (e.g. paddy straw or chena clearing)."@en .
+ffontov:FireContext_settlement_fire_likely a skos:Concept ; skos:inScheme ffontov:FireContextScheme ;
+    rdfs:label "Settlement fire likely"@en ; skos:prefLabel "Settlement fire likely"@en ; skos:definition "A large share of built-up land around the detection, outside protected areas."@en .
+ffontov:FireContext_mixed_land_cover a skos:Concept ; skos:inScheme ffontov:FireContextScheme ;
+    rdfs:label "Mixed land cover"@en ; skos:prefLabel "Mixed land cover"@en ; skos:definition "No land-cover type dominates; the kind of fire is uncertain."@en .
+ffontov:FireContext_unknown_land_cover a skos:Concept ; skos:inScheme ffontov:FireContextScheme ;
+    rdfs:label "Unknown land cover"@en ; skos:prefLabel "Unknown land cover"@en ; skos:definition "No land-cover layer for this location."@en .
+ffontov:FireContext_not_vegetation_fire a skos:Concept ; skos:inScheme ffontov:FireContextScheme ;
+    rdfs:label "Not a vegetation fire"@en ; skos:prefLabel "Not a vegetation fire"@en ; skos:definition "The hotspot filter classified the detection as static, volcanic, offshore or low confidence."@en .
+
+# --- land cover (ESA WorldCover 10 m classes) ----------------------------------
+ffontov:LandCoverScheme a skos:ConceptScheme ;
+    rdfs:label "Land cover"@en ; skos:prefLabel "Land cover"@en .
+ffontov:LandCover_tree_cover a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Tree cover"@en ; skos:prefLabel "Tree cover"@en ; skos:notation "10" .
+ffontov:LandCover_shrubland a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Shrubland"@en ; skos:prefLabel "Shrubland"@en ; skos:notation "20" .
+ffontov:LandCover_grassland a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Grassland"@en ; skos:prefLabel "Grassland"@en ; skos:notation "30" .
+ffontov:LandCover_cropland a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Cropland"@en ; skos:prefLabel "Cropland"@en ; skos:notation "40" .
+ffontov:LandCover_built_up a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Built-up"@en ; skos:prefLabel "Built-up"@en ; skos:notation "50" .
+ffontov:LandCover_bare_sparse a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Bare / sparse vegetation"@en ; skos:prefLabel "Bare / sparse vegetation"@en ; skos:notation "60" .
+ffontov:LandCover_snow_ice a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Snow and ice"@en ; skos:prefLabel "Snow and ice"@en ; skos:notation "70" .
+ffontov:LandCover_water a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Permanent water"@en ; skos:prefLabel "Permanent water"@en ; skos:notation "80" .
+ffontov:LandCover_herbaceous_wetland a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Herbaceous wetland"@en ; skos:prefLabel "Herbaceous wetland"@en ; skos:notation "90" .
+ffontov:LandCover_mangroves a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Mangroves"@en ; skos:prefLabel "Mangroves"@en ; skos:notation "95" .
+ffontov:LandCover_moss_lichen a skos:Concept ; skos:inScheme ffontov:LandCoverScheme ;
+    rdfs:label "Moss and lichen"@en ; skos:prefLabel "Moss and lichen"@en ; skos:notation "100" .

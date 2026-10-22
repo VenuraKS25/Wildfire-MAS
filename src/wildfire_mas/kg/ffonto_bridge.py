@@ -157,15 +157,22 @@ class FfontoBridge:
         except Exception:  # noqa: BLE001
             return None
 
-    def nearest_examples(self, question: str, k: int = 8, exclude_self: bool = False) -> list[dict] | None:
-        """Embedding-nearest labelled questions as {question, label, intent}; None if unavailable."""
+    def nearest_examples(self, question: str, k: int = 8, exclude_self: bool = False,
+                         allowed: set[str] | None = None) -> list[dict] | None:
+        """Embedding-nearest labelled questions as {question, label, intent}; None if unavailable.
+
+        allowed: lower-cased question texts that may be shown (strict hold-out: the dev split only).
+        The whole index is ranked and then filtered, so k examples come back whenever the pool has them."""
         idx = self._example_index
         if idx is None:
             return None
         try:
-            hits = idx.nearest(question, k=k, exclude_text=question if exclude_self else None)
+            n = len(idx.examples) if allowed is not None else k
+            hits = idx.nearest(question, k=n, exclude_text=question if exclude_self else None)
         except Exception:  # noqa: BLE001 - Ollama embeddings unavailable
             return None
+        if allowed is not None:
+            hits = [h for h in hits if h["question"].strip().lower() in allowed][:k]
         return [{"question": h["question"], "label": h["cq"], "intent": intent_for_label(h["cq"]),
                  "score": round(float(h.get("score", 0)), 3)} for h in hits]
 

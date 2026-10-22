@@ -19,7 +19,7 @@ from ..llm import LLMClient
 from .prompts import RESPONSE_SCHEMAS, SYNTH_SYSTEM, VERIFIER_SYSTEM, style_for
 from .state import Evidence
 
-GAP_TITLES = {"Data gaps"}
+GAP_TITLES = {"Data gaps", "Clarification"}   # sentences that need no citation
 
 SECTION_HINT = {  # CRM: which section each evidence kind usually feeds
     "rule": "Hazards",
@@ -38,6 +38,7 @@ class Answer:
     sections: list[dict]
     source: str                      # "llm" | "extractive"
     issues: list[str] = field(default_factory=list)
+    confidence: float | None = None  # writer's self-reported confidence 0-1 (calibration analysis)
 
     def sentences(self):
         for s in self.sections:
@@ -78,14 +79,29 @@ def pack_evidence(evidence: list[Evidence], budget_chars: int = 12000,
 
 
 class Synthesizer:
-    def __init__(self, llm: LLMClient):
+    def __init__(self, llm: LLMClient, crm: bool = True, ialt: bool = True, context_window: int = 8192,
+                 budget_share: float = 0.40):
         self.llm = llm
+        self.crm, self.ialt = crm, ialt
+        self.context_window, self.budget_share = context_window, budget_share
+        self.last_stats: dict = {}
+
+    def evidence_budget_chars(self, system: str, question: str, feedback: str | None) -> int:
+        """Evidence gets what is left of `budget_share` of the context window after the fixed parts
+        (prose ~3.5 characters per token). Safety-critical evidence is always kept (CRM override)."""
+        fixed = (len(system) + len(question) + len(feedback or "") + 200) / 3.5
+        return max(2000, int((self.budget_share * self.context_window - fixed) * 3.5))
 
     async def write(self, question: str, intent: str, urgency: str, role: str, evidence: list[Evidence],
                     feedback: str | None = None) -> Answer:
-        sections = RESPONSE_SCHEMAS.get(intent, RESPONSE_SCHEMAS["data_lookup"])
-        packed, kept = pack_evidence(evidence, sections=sections)
-        system = SYNTH_SYSTEM.format(sections=", ".join(sections), style=style_for(urgency, role))
+        sections = RESPONSE_SCHEMAS.get(intent, RESPONSE_SCHEMAS["data_lookup"]) if self.crm else ["Answer", "Data gaps"]
+        style = style_for(urgency, role) if self.ialt else style_for("normal", "*")
+        system = SYNTH_SYSTEM.format(sections=", ".join(sections), style=style)
+        budget = self.evidence_budget_chars(system, question, feedback)
+        packed, kept = pack_evidence(evidence, budget_chars=budget, sections=sections)
+        self.last_stats = {"evidence_items": len(evidence), "kept": len(kept), "budget_chars": budget,
+                           "est_tokens": int((len(system) + len(packed) + len(question) + len(feedback or "")) / 3.5),
+                           "window": self.context_window}
         user = f"QUESTION: {question}\n\nEVIDENCE:\n{packed}"
         if feedback:
             user += f"\n\nYOUR PREVIOUS ANSWER HAD PROBLEMS, FIX THEM:\n{feedback}"
@@ -98,11 +114,21 @@ class Synthesizer:
                     x["cites"] = [str(c).strip("[] ") for c in x.get("cites", []) or []]
             if not secs:
                 raise ValueError("empty answer")
-            return Answer(secs, "llm")
+            return Answer(secs, "llm", confidence=_confidence(out.get("confidence")))
         except Exception as e:  # noqa: BLE001
             ans = extractive_answer(intent, kept or evidence)
             ans.issues.append(f"LLM synthesis failed ({e.__class__.__name__}); extractive answer used")
             return ans
+
+
+def _confidence(v) -> float | None:
+    try:
+        c = float(v)
+    except (TypeError, ValueError):
+        return None
+    if c > 1 and c <= 100:          # some models answer in percent
+        c /= 100
+    return c if 0 <= c <= 1 else None
 
 
 def section_for(e: Evidence, sections: list[str]) -> str:
@@ -150,7 +176,7 @@ class Verifier:
         self.llm = llm
         self.use_llm = use_llm and llm is not None
 
-    async def check(self, ans: Answer, evidence: list[Evidence]) -> list[str]:
+    async def check(self, ans: Answer, evidence: list[Evidence], intent: str | None = None) -> list[str]:
         ids = {e.id for e in evidence}
         problems: list[str] = []
         cited: set[str] = set()
@@ -168,6 +194,9 @@ class Verifier:
         for e in evidence:
             if e.safety_critical and e.id not in cited:
                 problems.append(f"safety-critical evidence {e.id} is not mentioned: {e.summary[:100]}")
+        if intent == "hazard_advice" and missing_actions(ans, evidence):
+            problems.append("the question asks what to do: give the recommended actions listed with the hazards: "
+                            + "; ".join(missing_actions(ans, evidence)[:6]))
         if self.use_llm and not problems:
             by_id = {e.id: e for e in evidence}
             listing = "\n".join(
@@ -184,7 +213,7 @@ class Verifier:
         return problems
 
     @staticmethod
-    def enforce(ans: Answer, evidence: list[Evidence]) -> Answer:
+    def enforce(ans: Answer, evidence: list[Evidence], intent: str | None = None) -> Answer:
         """Last line of defence after the rewrite budget is spent."""
         ids = {e.id for e in evidence}
         removed = 0
@@ -201,6 +230,12 @@ class Verifier:
             ans.issues.append(f"removed {removed} uncited sentence(s)")
         cited = {c for _, _, x in ans.sentences() for c in x.get("cites", [])}
         missing = [e for e in evidence if e.safety_critical and e.id not in cited]
+        if not any(True for _ in ans.sentences()):
+            # never return an empty answer: say that the evidence does not answer the question
+            ans.sections = [{"title": "Data gaps", "sentences": [{"text": (
+                "The retrieved evidence does not answer this question; if it is about a place, please name the "
+                "place or give coordinates."), "cites": []}]}]
+            ans.issues.append("all sentences removed; data-gap answer used")
         if missing:
             hz = next((s for s in ans.sections if s["title"] == "Hazards"), None)
             if hz is None:
@@ -209,4 +244,26 @@ class Verifier:
             for e in missing:
                 hz["sentences"].append({"text": e.summary.split("\n")[0], "cites": [e.id]})
             ans.issues.append(f"appended {len(missing)} safety-critical item(s) the writer omitted")
+        acts = missing_actions(ans, evidence) if intent == "hazard_advice" else []
+        if acts:
+            src = [e.id for e in evidence if e.kind == "rule" and isinstance(e.data, dict) and e.data.get("actions")]
+            ans.sections.append({"title": "Recommended actions",
+                                 "sentences": [{"text": "Recommended actions: " + "; ".join(acts) + ".", "cites": src}]})
+            ans.issues.append(f"appended {len(acts)} recommended action(s) the writer omitted")
         return ans
+
+
+def missing_actions(ans: Answer, evidence: list[Evidence]) -> list[str]:
+    """Actions attached to derived hazards (vocabulary) that the answer does not mention."""
+    import re as _re
+
+    words = set(_re.findall(r"[a-z]{4,}", " ".join(x.get("text", "") for _, _, x in ans.sentences()).lower()))
+    acts = []
+    for e in evidence:
+        if e.kind == "rule" and isinstance(e.data, dict):
+            for a in e.data.get("actions") or []:
+                key = set(_re.findall(r"[a-z]{4,}", str(a).lower())) - {"area", "crews", "with", "from", "into"}
+                # mentioned when most of its content words appear (paraphrases such as "monitor fire front" count)
+                if a and key and len(key & words) / len(key) < 0.6 and a not in acts:
+                    acts.append(a)
+    return acts

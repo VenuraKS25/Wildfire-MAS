@@ -72,6 +72,19 @@ def load_land_polygons(path: Path | None) -> list[list]:
     return rings
 
 
+_BBOX: dict[int, tuple[float, float, float, float]] = {}
+
+
+def _in_bbox(lat: float, lon: float, ring: list) -> bool:
+    """Cheap pre-check so a detailed world land mask (thousands of rings) stays fast."""
+    b = _BBOX.get(id(ring))
+    if b is None:
+        xs = [p[0] for p in ring]
+        ys = [p[1] for p in ring]
+        b = _BBOX[id(ring)] = (min(xs), min(ys), max(xs), max(ys))
+    return b[0] <= lon <= b[2] and b[1] <= lat <= b[3]
+
+
 class HotspotClassifier:
     def __init__(self, cfg: dict, static_sources: list[StaticSource] | None = None,
                  land_rings: list[list] | None = None):
@@ -119,7 +132,8 @@ class HotspotClassifier:
                     cat = "volcanic" if near.kind == "volcano" else "static_land_source"
                     reasons.append(f"{d:.2f} km from known {near.kind} '{near.name}'")
             if cat is None and self.land:
-                if not any(point_in_polygon(h.latitude, h.longitude, r) for r in self.land):
+                if not any(_in_bbox(h.latitude, h.longitude, r) and point_in_polygon(h.latitude, h.longitude, r)
+                           for r in self.land):
                     cat = "offshore"
                     reasons.append("outside land mask")
             if cat is None and counts:

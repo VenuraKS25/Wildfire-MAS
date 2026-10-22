@@ -40,7 +40,7 @@ def test_toolkit_register_site_writes_only_live_graph(settings):
     store = RoutingStore([])
     out = Toolkit(settings, store=store).kg_register_site("Kandy", 7.2906, 80.6337)
     graph, ttl = store.inserted[0]
-    assert graph == settings.graph("live") and "a ffo:Site" in ttl and "ffo:isQueryLocation" in ttl
+    assert graph == settings.graph("live") and "a ffonto:Site" in ttl and "ffonto:isQueryLocation" in ttl
     assert out["site"].startswith(settings.ns["data"] + "querysite/")
 
 

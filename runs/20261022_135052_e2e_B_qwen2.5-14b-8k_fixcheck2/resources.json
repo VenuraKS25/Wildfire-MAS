@@ -1,0 +1,29 @@
+{
+  "gpu_monitor": "nvidia-smi",
+  "total_wall_s": 777.3,
+  "per_system": {
+    "mas": {
+      "questions": 112,
+      "wall_s": 776.7,
+      "questions_per_hour": 519.1,
+      "energy_wh": 55.19,
+      "wh_per_question": 0.493,
+      "mean_power_w": 256.4,
+      "peak_gpu_mem_gb": 10.88
+    }
+  },
+  "models_in_memory": {
+    "qwen2.5:14b-8k": {
+      "size_gb": 10.4,
+      "vram_gb": 10.4
+    },
+    "bge-m3:latest": {
+      "size_gb": 0.66,
+      "vram_gb": 0.66
+    }
+  },
+  "model_storage_gb": {
+    "qwen2.5:14b-8k": 8.99
+  },
+  "samples": 385
+}

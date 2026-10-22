@@ -12,21 +12,22 @@ defaults:
   timeout_s: 180
 
 slots:
-  planner:       {provider: ollama, model: "qwen2.5:14b", json: true}
-  sparql:        {provider: ollama, model: "qwen2.5:14b"}
-  synthesizer:   {provider: ollama, model: "qwen2.5:14b", json: true}
-  verifier:      {provider: ollama, model: "qwen2.5:7b",  json: true}
-  rag_grader:    {provider: ollama, model: "qwen2.5:7b",  json: true}
+  planner:       {provider: ollama, model: "qwen3:8b", json: true}
+  sparql:        {provider: ollama, model: "qwen3:8b"}
+  synthesizer:   {provider: ollama, model: "qwen3:8b", json: true}
+  verifier:      {provider: ollama, model: "qwen3:8b", json: true}
+  rag_grader:    {provider: ollama, model: "qwen3:8b", json: true}
   scene_graph:   {provider: ollama, model: "qwen2.5vl:7b", json: true, vision: true}
   figure_reader: {provider: ollama, model: "qwen2.5vl:7b", json: true, vision: true}
-
+  judge:         {provider: ollama, model: "gpt-oss:20b", json: true}
+  
 # Candidate pools for the model-comparison harness (eval/run_sweep.py).
 # Check the exact tags in your Ollama library / Hugging Face before running.
 candidates:
   text:
     - {provider: ollama, model: "llama3.1:8b"}
     - {provider: ollama, model: "qwen3:8b"}
-    - {provider: ollama, model: "qwen2.5:14b"}
+    - {provider: ollama, model: "qwen3:8b"}
     - {provider: ollama, model: "qwen3:14b"}
     - {provider: ollama, model: "deepseek-r1:14b"}
     - {provider: ollama, model: "gemma4:12b"}

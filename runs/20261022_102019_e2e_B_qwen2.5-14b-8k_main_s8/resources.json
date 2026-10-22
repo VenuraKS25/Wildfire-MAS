@@ -1,0 +1,56 @@
+{
+  "gpu_monitor": "nvidia-smi",
+  "total_wall_s": 3157.6,
+  "per_system": {
+    "mas": {
+      "questions": 240,
+      "wall_s": 1284.3,
+      "questions_per_hour": 672.8,
+      "energy_wh": 89.47,
+      "wh_per_question": 0.373,
+      "mean_power_w": 251.3,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "plain_rag": {
+      "questions": 240,
+      "wall_s": 359.2,
+      "questions_per_hour": 2405.6,
+      "energy_wh": 23.45,
+      "wh_per_question": 0.098,
+      "mean_power_w": 237.0,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "single_agent": {
+      "questions": 240,
+      "wall_s": 1145.8,
+      "questions_per_hour": 754.1,
+      "energy_wh": 86.29,
+      "wh_per_question": 0.36,
+      "mean_power_w": 271.2,
+      "peak_gpu_mem_gb": 10.88
+    },
+    "llm_only": {
+      "questions": 240,
+      "wall_s": 366.3,
+      "questions_per_hour": 2359.0,
+      "energy_wh": 26.95,
+      "wh_per_question": 0.112,
+      "mean_power_w": 266.3,
+      "peak_gpu_mem_gb": 10.0
+    }
+  },
+  "models_in_memory": {
+    "qwen2.5:14b-8k": {
+      "size_gb": 10.4,
+      "vram_gb": 10.4
+    },
+    "bge-m3:latest": {
+      "size_gb": 0.66,
+      "vram_gb": 0.66
+    }
+  },
+  "model_storage_gb": {
+    "qwen2.5:14b-8k": 8.99
+  },
+  "samples": 1561
+}

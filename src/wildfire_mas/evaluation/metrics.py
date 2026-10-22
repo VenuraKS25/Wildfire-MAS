@@ -64,6 +64,17 @@ def numbers_unsupported(text: str, evidence_text: str) -> list[str]:
     return out
 
 
+def cohen_kappa(a: Sequence[str], b: Sequence[str]) -> float | None:
+    """Agreement between two labelings beyond chance (1 = perfect, 0 = chance level)."""
+    n = len(a)
+    if not n:
+        return None
+    po = sum(x == y for x, y in zip(a, b)) / n
+    ca, cb = Counter(a), Counter(b)
+    pe = sum(ca[k] * cb[k] for k in set(ca) | set(cb)) / (n * n)
+    return 1.0 if pe == 1 else (po - pe) / (1 - pe)
+
+
 def mape(gold: Sequence[float], pred: Sequence[float | None]) -> float:
     errs = [abs(p - g) / abs(g) for g, p in zip(gold, pred) if p is not None and g != 0]
     return 100 * sum(errs) / len(errs) if errs else float("nan")

@@ -1,0 +1,571 @@
+id,system,question,reference,answer,judge_grade,human_grade
+B-Q0469,mas,Has the fire danger near Knuckles Range been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Yes, the fire danger near Knuckles Range has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0717,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0152-r12-img; closest 1.1 km, detected 2026-10-22 06:18 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the satellite data does not contradict what the image shows.",correct,
+B-Q0377,mas,"What hazards should crews at Ella expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Ella should expect a nearby active fire and take appropriate actions.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0495,mas,Is the fire danger at Monaragala rising over the last five days?,Fire danger has stayed about the same.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.8728, 81.3507; closest 8.1 km, detected 2026-10-22 03:58 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger at Monaragala is not rising over the last five days.",correct,
+B-Q0233,mas,"What hazards should crews at Anuradhapura expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Anuradhapura should expect a nearby active fire and should take the recommended actions to monitor the fire front, prepare evacuation routes, and alert crews in the area.",correct,
+B-Q0529,mas,Has the fire danger near Nuwara Eliya been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Today's fire danger class is High (FWI 29.6). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Hazards**
+Nearby active fire: 1 likely vegetation-fire hotspot within 10 km; closest 5.8 km. Elevated danger near an active fire: FWI 29.6 (High) with an active fire 5.8 km away; danger raised to VeryHigh.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Supporting evidence**
+NASA FIRMS detected 1 thermal hotspot classified as likely vegetation fire within 10 km. Fire Weather Index shows FWI 29.6 (High) on 2026-10-22. Rule R09 identifies a nearby active fire and Rule R11 flags elevated danger due to the active fire.",correct,
+B-Q0654,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Answer**
+Yes, the satellite data contradicts what the image shows because a satellite hotspot lies 0.2 km from the image location, while the image scored fire 0.41 (below its threshold 0.48).
+
+**Situation**
+There is 1 thermal detection within 10 km of the image location, classified as a likely vegetation fire, detected at 7.750, 80.722 on 2026-10-22 04:59 UTC.
+
+**Fire danger**
+Today's fire danger class is Low (FWI 8.0).
+
+**Hazards**
+There is a nearby active fire, with a hotspot 0.2 km away from the image location. Recommended actions are to monitor the fire front, prepare evacuation routes, and alert crews in the area.",correct,
+B-Q0678,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict what the image shows.
+
+**Situation**
+There is one likely vegetation fire hotspot within 10 km of the query location, detected at 8.243, 80.238 on 2026-10-22 09:27 UTC.",correct,
+B-Q0711,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0150-r12-img; closest 0.7 km, detected 2026-10-22 04:01 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the satellite data contradicts what the image shows. Rule R12 indicates a satellite hotspot within 0.7 km of the image location, but the image scored fire below its threshold.
+
+**Situation**
+There is one likely vegetation fire hotspot within 10 km of the query location, detected at 6.538, 80.502 on 2026-10-22 04:01 UTC.",correct,
+B-Q0073,mas,What is the fire danger level at Nuwara Eliya today?,The fire danger class today is low.,"**Answer**
+Today's fire danger class is Low (FWI 7.8). Rule R09 also flags a nearby active fire.",correct,
+B-Q0431,mas,Is the fire danger at Ratnapura rising over the last five days?,Fire danger has stayed about the same.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.6828, 80.3992; closest 5.4 km, detected 2026-10-22 03:50 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. elevated danger near active fire: FWI 43.4 (VeryHigh) on 2026-10-22T00:00:00Z at query location: 6.6828, 80.3992 with an active fire 5.4 km away; danger raised to Extreme. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+No, the fire danger at Ratnapura is not rising over the last five days.
+
+**Current value**
+Today's fire danger class is VeryHigh (FWI 43.4).
+
+**Trend**
+The Fire Weather Index trend over the last five days is about the same, with values ranging from 43.4 to 44.3.
+
+**What it means**
+The fire danger remains at a VeryHigh level, but there is no significant change in the Fire Weather Index over the past five days.",correct,
+B-Q0556,mas,"What hazards should crews at Nuwara Eliya expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Nuwara Eliya should expect nearby active fire and elevated danger near an active fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0647,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict what the image shows.",correct,
+B-Q0292,mas,What is the fire danger level at Hambantota today?,The fire danger class today is moderate.,"**Hazards** nearby active fire: 4 likely vegetation-fire hotspot(s) within 10 km of query location: 6.1240, 81.1180; closest 6.0 km, detected 2026-10-22 06:45 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. spreading fire: Fire radiative power rose from 88.1 to 237.0 MW between the last two satellite passes (10-21 10:49 -> 10-22 06:45 UTC). Recommended actions (FFOnto vocabulary): Prepare evacuation routes; Request aerial support; Establish a safety zone.
+
+**Answer**
+Today's fire danger class is Moderate (FWI 17.2).
+
+**Situation**
+There are 4 likely vegetation-fire hotspots within 10 km of the location, with the closest one 6.0 km away. The fire radiative power rose from 88.1 to 237.0 MW between the last two satellite passes.",correct,
+B-Q0371,mas,"What hazards should crews at Sigiriya expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Sigiriya should expect nearby active fires and take appropriate actions.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0609,mas,Is the fire danger at Kandy rising over the last five days?,Fire danger has stayed about the same.,"**Answer**
+Today's fire danger class is Extreme (FWI 61.8). Rule R11 also flags elevated danger because an active fire is nearby. There is a nearby active fire, 3.8 km away, detected as a likely vegetation fire.
+
+**Current value**
+The Fire Weather Index (FWI) at Kandy on 2026-10-22 is 61.8, indicating Extreme fire danger.
+
+**Trend**
+The FWI trend over the last 5 days is about the same, with values ranging from 61.2 to 62.5.
+
+**What it means**
+The fire danger at Kandy is currently Extreme, and there is an active fire nearby, which raises the danger level.",correct,
+B-Q0626,mas,Has the fire danger near Polonnaruwa been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.9403, 81.0188; closest 2.3 km, detected 2026-10-22 04:56 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger near Polonnaruwa has not been raised because of a nearby fire.",correct,
+B-Q0202,mas,What is the fire danger level at Polonnaruwa today?,The fire danger class today is moderate.,"**Answer**
+Today's fire danger class is Moderate (FWI 16.8). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Situation**
+There are 4 likely vegetation-fire hotspots within 10 km of Polonnaruwa, with the closest one 2.7 km away. The fire radiative power rose from 50.2 to 86.2 MW between the last two satellite passes.",correct,
+B-Q0293,mas,"What hazards should crews at Hambantota expect, and what should they do?","Hazards: an active fire nearby, a spreading fire, with matching actions.","**Answer**
+Fire Weather Index at 6.1240, 81.1180 on 2026-10-22: FWI 17.2; today's fire danger class (from the FWI) is Moderate. FFMC 88.0, DMC 30.0, DC 300.0, ISI 0.0, BUI 0.0; noon weather 31.0 C, RH 45%, wind 12 km/h, 24 h rain 0.0 mm. FWI last days: 10-18: 15.5, 10-19: 16.0, 10-20: 16.4, 10-21: 14.8, 10-22: 17.2. FWI trend over the last 5 days from 10-18 to 10-22: about the same (least-squares change +0.9, +6% of the mean; values 15.5 → 17.2, range 14.8–17.2). Changes under 10 % of the mean count as about the same. Rule check for 6.1240, 81.1180: rules R09-R12 were evaluated on the current live data. Rules that fired: R09, R10. Rules that did not fire, so these hazards are absent: R11: the fire danger class is not raised by a nearby fire.
+
+**Hazards** nearby active fire: 4 likely vegetation-fire hotspot(s) within 10 km of query location: 6.1240, 81.1180; closest 6.0 km, detected 2026-10-22 06:45 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. spreading fire: Fire radiative power rose from 88.1 to 237.0 MW between the last two satellite passes (10-21 10:49 -> 10-22 06:45 UTC). Recommended actions (FFOnto vocabulary): Prepare evacuation routes; Request aerial support; Establish a safety zone.
+
+**Recommended actions**
+CQL02 (Which live hazards were derived for a site, by which rule, from which evidence, and what actions mitigate them?) for 6.1240, 81.1180:; hz | hazard | rule | explanation | evidence | actions; 7575cadbbc707da2 | Nearby active fire | R09 | 4 likely vegetation-fire hotspot(s) within 10 km of query location: 6.1240, 81.1180; closest 6.0 km, detected 2026-10-22 | fa4e651a11cd3f2f 96334fb84511a675 f554fc3407385255 6b3c3d938cac3ab6 | Monitor the fire front | Prepare evacuation routes | Alert crews in the area; 2e673d87dfffc1ae | Spreading fire | R10 | Fire radiative power rose from 88.1 to 23... Passage from resource7.pdf p.39: the boat. These types of devices; are necessary if you fall in the water. Although not as buoyant,; in most cases as Type 1 PFD’s, these allow you to work without; being constrained by the larger and bulkier regular life jacket.; ; Safety harness – this harness attaches the body of; the crewmember to the boat to reduce the risk of someone; falling. A harness is recommended while working over the; side or aloft.; CONCLUSION; The first line of safety aboard a vessel is the crewmember, his or her attitude, behavior and; compliance with company policy. Your act... Passage from resource3.pdf p.143: ENVIRONMENTAL PROTECTION I 141; Notiﬁcation to environment agencies regarding decontamination is detailed in; Appendix 4. Incident Commanders will normally have considered the need for; decontamination and the methods available as crews are committed. It is at this time; that notiﬁcation to the appropriate environment agency is considered good practice.; Separate procedures have been agreed for the mass decontamination of casualties; at CBRN incidents. These are set out in the Water UK document Protocol for the; Disposal of Contaminated Water available from... Passage from resource10.pdf p.84: Incident Command 83; The likelihood of injury to crews is increased; due to working in close proximity to the vehicle; and subsequent hazards. Therefore, it will be; necessary to assess the risk to crews and implement; appropriate control measures.; Possible control measures may include: (this list is; not exhaustive); evaluate the situation gathering all available; ●; information; declare a Tactical Mode as an outcome of; ●; the DRA.; brief the crews ensuring that all relevant; ●; information is passed on; request assistance from the Police for trafﬁc; ●; ... Passage from resource7.pdf p.3: INTRODUCTION; A fire on a passenger vessel is a serious hazard that threatens the lives of everyone; aboard. Even small fires can be deadly, due to the toxic byproducts of combustion –; especially when modern plastics, laminates, adhesives, epoxies and other chemically; complex materials are involved. Fires aboard vessels present unique dangers that are; not normally found with shoreside exposures. One of the most important aspects to; consider when planning for fire safety aboard your vessel is that you and the rest of the; crew are the “Fire Department” unl... Passage from resource10.pdf p.83: ●; unsafe ﬂoors and staircases; ●; the presence of asbestos; ●; discarded or deliberately placed hypodermic; ●; needles or other booby traps; the unstable state of utilities and services due; ●; to vandalism; poor state of repair of the structure, e.g. roof; ●; tiles; contents and ﬁre loading of building; ●; The likelihood of injury to crews is increased due; to state of the building and subsequent hazards.; Therefore, it will be necessary to assess the risk to; crews against the beneﬁts of saving the building or; life should ‘persons’ be involved.; Possibl...
+
+**Supporting evidence**
+NASA FIRMS (SCENARIO) within 10 km of 6.1240, 81.1180 over the last 2 day(s): 4 thermal detection(s), 4 classified as likely vegetation fire. Categories: likely vegetation fire: 4.; 2026-10-22 06:45 UTC at 6.072, 81.134, 6.0 km away; likely vegetation fire; FRP 237.0 MW; confidence n (VIIRS_NOAA20_NRT). Reason: no static/volcanic/offshore match; confidence acceptable (could still be agricultural burning); 2026-10-21 10:49 UTC at 6.070, 81.150, 7.0 km away; likely vegetation fire; FRP 33.2 MW; confidence n (VIIRS_NOAA20_NRT). Reason: no static/volcanic/offshore match; confidence acceptable (...",correct,
+B-Q0682,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0138-r12-img; closest 0.7 km, detected 2026-10-22 08:15 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the satellite data contradicts what the image shows. The image scored fire 0.23 (below its threshold 0.58), but a satellite hotspot lies 0.7 km from the image location.
+
+**Situation**
+There is 1 thermal detection within 10 km of the image location, classified as a likely vegetation fire.",correct,
+B-Q0665,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0131-r12-img; closest 0.9 km, detected 2026-10-22 08:26 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the satellite data contradicts what the image shows. The image scored fire 0.06 (below its threshold 0.57), but a satellite hotspot lies 0.9 km from the image location.
+
+**Situation**
+There is one thermal detection within 10 km of the image location, classified as a likely vegetation fire.",correct,
+B-Q0947,mas,What is the fire danger level at Anuradhapura today?,The fire danger class today is very high.,"**Answer**
+Today's fire danger class is VeryHigh (FWI 43.5). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Situation**
+There are 4 thermal detections within 10 km of the location, including 2 likely vegetation fires.
+
+**Fire danger**
+Today's fire danger class is VeryHigh (FWI 43.5). The fire danger trend over the last 5 days is about the same.
+
+**Hazards**
+Nearby active fire: 2 likely vegetation-fire hotspot(s) within 10 km of the query location, closest 6.8 km. Elevated danger near an active fire: FWI 43.5 (VeryHigh) on 2026-10-22T00:00:00Z at the query location with an active fire 6.8 km away.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area. Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0673,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0134-r12-img; closest 0.7 km, detected 2026-10-22 06:10 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the satellite data contradicts what the image shows. The image scored fire 0.42 (below its threshold 0.50), but a satellite hotspot lies 0.7 km from the image location.
+
+**Situation**
+There is one thermal detection within 10 km of the image location, classified as a likely vegetation fire.",correct,
+B-Q0488,mas,Is the fire danger at Manaus rising over the last five days?,Fire danger has stayed about the same.,"**Answer**
+No, the fire danger at Manaus is not rising over the last five days. Rule R09 flags a nearby active fire, and Rule R11 flags elevated danger near an active fire.",correct,
+B-Q0616,mas,Is the fire danger at Sigiriya rising over the last five days?,Fire danger has been falling.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.9570, 80.7600; closest 2.1 km, detected 2026-10-22 05:44 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. elevated danger near active fire: FWI 45.4 (VeryHigh) on 2026-10-22T00:00:00Z at query location: 7.9570, 80.7600 with an active fire 2.1 km away; danger raised to Extreme. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+No, the fire danger at Sigiriya is not rising over the last five days.",correct,
+B-Q0437,mas,Has the fire danger near Knuckles Range been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Yes, the fire danger near Knuckles Range has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0719,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0153-r12-img; closest 0.8 km, detected 2026-10-22 09:10 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the satellite data does not contradict what the image shows.",correct,
+B-Q0463,mas,Is the fire danger at Hambantota rising over the last five days?,Fire danger has been falling.,"**Answer**
+No, the fire danger at Hambantota is not rising over the last five days. Rule R09 flags a nearby active fire, but this does not raise the fire danger class.",correct,
+B-Q0403,mas,Has the fire danger near Sigiriya been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Answer**
+No, the fire danger near Sigiriya has not been raised because there is no nearby active fire.",correct,
+B-Q0542,mas,Is the fire danger at Hambantota rising over the last five days?,Fire danger has been falling.,"**Answer**
+No, the fire danger at Hambantota is not rising over the last five days.",correct,
+B-Q0203,mas,"What hazards should crews at Polonnaruwa expect, and what should they do?","Hazards: an active fire nearby, a spreading fire, with matching actions.","**Answer**
+Crews at Polonnaruwa should expect nearby active fires and spreading fires.
+
+**Hazards**
+Nearby active fires are within 10 km, with the closest 2.7 km away. Spreading fires are indicated by an increase in fire radiative power.
+
+**Recommended actions**
+Crews should monitor the fire front, prepare evacuation routes, and alert crews in the area. Crews should request aerial support and establish a safety zone.
+
+**Supporting evidence**
+The fire weather index indicates today's fire danger class is Moderate. Four likely vegetation-fire hotspots were detected within 10 km of the location. Fire radiative power rose from 50.2 to 86.2 MW between the last two satellite passes.
+
+**Data gaps**
+No information is provided on the health and safety hazards specific to cleanup work for fire fighters.",correct,
+B-Q0515,mas,Has the fire danger near Kandy been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Yes, the fire danger near Kandy has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0729,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+Selected record B0158-r12-img was captured at 7.5812, 80.2575. CQL10 (Which forests, protected areas and districts have likely wildfires in the last {days} days, and how many detections?) for record B0158-r12-img:; n | latest | maxFrp; 1 | 2026-10-21T07:39:12.990719+00:00 | 22.3 Rule check for record B0158-r12-img: rules R09-R12 were evaluated on the current live data. Rules that fired: R09. Rules that did not fire, so these hazards are absent: R10: no evidence that a fire is spreading (no growth in fire radiative power between satellite passes); R11: the fire danger class is not raised by a nearby fire; R12: the satellite data does not contradict the image. CQL04 (Which live fire events (hotspot clusters) are near a site, how large are they and are they growing?) for record B0158-r12-img:; ev | eventCode | firstSeen | lastSeen | count | totalFrp; d64d717553ec6724 | live-d64d717553 | 2026-10-21T07:39:12.990719+00:00 | 2026-10-21T07:39:12.990719+00:00 | 1 | 22.3 CQ24 (Which hazards exist, and what do they threaten?), no narrowing:; eventCode | hazardType | threatened | evidence | reason; ev_22e029d3b190 | Explosion hazard |  | Explosion | Explosion sound detected above threshold.; ev_demo_081 | Explosion hazard | Propane tank | Flame front | Pressurised tank near a fire phenomenon.; ev_demo_081 | Explosion hazard |  | Explosion | Explosion sound detected above threshold.; ev_demo_081 | Flame proximity to people | Firefighter | Flame front | Person depicted near a fire phenomenon.; ev_demo_081 | Flame proximity to people | Firefighter | Flame front ...
+
+**Situation**
+NASA FIRMS (SCENARIO) within 10 km of record B0158-r12-img over the last 2 day(s): 1 thermal detection(s), 1 classified as likely vegetation fire. Categories: likely vegetation fire: 1.; 2026-10-21 07:39 UTC at 7.579, 80.261, 0.4 km away; likely vegetation fire; FRP 22.3 MW; confidence n (VIIRS_NOAA20_NRT). Reason: no static/volcanic/offshore match; confidence acceptable (could still be agricultural burning)
+
+**Fire danger**
+Fire Weather Index at record B0158-r12-img on 2026-10-22: FWI 8.0; today's fire danger class (from the FWI) is Low. FFMC 88.0, DMC 30.0, DC 300.0, ISI 0.0, BUI 0.0; noon weather 31.0 C, RH 45%, wind 12 km/h, 24 h rain 0.0 mm. FWI last days: 10-22: 8.0.
+
+**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0158-r12-img; closest 0.4 km, detected 2026-10-21 07:39 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Recommended actions**
+CQL02 (Which live hazards were derived for a site, by which rule, from which evidence, and what actions mitigate them?) for record B0158-r12-img:; hz | hazard | rule | explanation | evidence | actions; f1a2f677d1d28774 | Nearby active fire | R09 | 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0158-r12-img; closest 0.4 km, detected 2026- | 9f103ce30ff46810 | Monitor the fire front | Prepare evacuation routes | Alert crews in the area
+
+**Data gaps**
+CQL08 (Does satellite evidence disagree with a selected image about fire?) for record B0158-r12-img:; no evidence in the knowledge graph CQL08 (Does satellite evidence disagree with a selected image about fire?) for record B0158-r12-img:; no evidence in the knowledge graph CQ05 (Does each score exceed its threshold, and what label does the system assign to the record?), record ffd:image/B0158-r12-img:; no evidence in the knowledge graph",correct,
+B-Q0948,mas,"What hazards should crews at Anuradhapura expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Anuradhapura should expect nearby active fires and elevated danger near an active fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0232,mas,What is the fire danger level at Anuradhapura today?,The fire danger class today is moderate.,"**Hazards** nearby active fire: 5 likely vegetation-fire hotspot(s) within 10 km of query location: 8.3114, 80.4037; closest 5.5 km, detected 2026-10-21 05:04 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Today's fire danger class is Moderate (FWI 17.3). Rule R11 also flags elevated danger because an active fire is nearby.",correct,
+B-Q0370,mas,What is the fire danger level at Sigiriya today?,The fire danger class today is moderate.,"**Answer**
+Today's fire danger class is Moderate (FWI 17.4). Rule R09 also flags a nearby active fire.",correct,
+B-Q0566,mas,Has the fire danger near Kurunegala been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Answer**
+No, the fire danger near Kurunegala has not been raised because there is no nearby active fire.",correct,
+B-Q0571,mas,Is the fire danger at Kurunegala rising over the last five days?,Fire danger has stayed about the same.,"**Answer**
+No, the fire danger at Kurunegala is not rising over the last five days.",correct,
+B-Q0583,mas,Has the fire danger near Kurunegala been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Answer**
+Yes, the fire danger near Kurunegala has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0438,mas,Is the fire danger at Knuckles Range rising over the last five days?,Fire danger has been rising.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4500, 80.8000; closest 5.4 km, detected 2026-10-22 07:40 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area. elevated danger near active fire: FWI 28.1 (High) on 2026-10-22T00:00:00Z at query location: 7.4500, 80.8000 with an active fire 5.4 km away; danger raised to VeryHigh. Recommended actions (FFOnto vocabulary): Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Answer**
+Yes, the fire danger at Knuckles Range is rising over the last five days.",correct,
+B-Q0432,mas,"What hazards should crews at Ratnapura expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Ratnapura should expect hazards from a nearby active fire and elevated danger near an active fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0644,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Answer**
+Yes, the satellite data contradicts what the image shows because the image scored fire 0.07 (below its threshold 0.49), but a satellite hotspot lies 0.3 km from the image location.",correct,
+B-Q0633,mas,Has the fire danger near Hambantota been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Answer**
+No, the fire danger class is Moderate and Rule R11 does not flag elevated danger because an active fire is nearby.
+
+**Hazards**
+Nearby active fire: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0416,mas,Has the fire danger near Kurunegala been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4863, 80.3623; closest 6.0 km, detected 2026-10-22 04:01 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger near Kurunegala has not been raised because of a nearby fire.",correct,
+B-Q0144,mas,"What hazards should crews at Ella expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Ella should expect a nearby active fire and should monitor the fire front, prepare evacuation routes, and alert crews in the area.",correct,
+B-Q0894,mas,"What hazards should crews at Ratnapura expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Ratnapura should expect nearby active fires and elevated danger near an active fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0430,mas,Has the fire danger near Ratnapura been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.6828, 80.3992; closest 5.4 km, detected 2026-10-22 03:50 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire danger near Ratnapura has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Pre-position resources; Restrict ignition sources.",correct,
+B-Q0851,mas,What is the fire danger level at Knuckles Range today?,The fire danger class today is high.,"**Answer**
+Today's fire danger class is High (FWI 28.5). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Situation**
+There are 4 likely vegetation-fire hotspots within 10 km of the Knuckles Range.
+
+**Fire danger**
+Today's fire danger class is High (FWI 28.5). The fire danger has been falling over the last 5 days.
+
+**Hazards**
+Nearby active fire: 4 likely vegetation-fire hotspot(s) within 10 km of the query location; closest 6.8 km, detected 2026-10-22. Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area. Elevated danger near an active fire: FWI 28.5 (High) on 2026-10-22T00:00:00Z at the query location with an active fire 6.8 km away; danger raised to VeryHigh. Recommended actions: Alert crews in the area; Pre-position resources; Restrict ignition sources.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0516,mas,Is the fire danger at Kandy rising over the last five days?,Fire danger has been rising.,"**Answer**
+Yes, the fire danger at Kandy is rising over the last five days. Rule R09 flags a nearby active fire, and Rule R11 flags elevated danger near an active fire, with recommended actions to monitor the fire front, prepare evacuation routes, alert crews in the area, pre-position resources, and restrict ignition sources.",correct,
+B-Q0727,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict what the image shows.
+
+**Situation**
+There is 1 likely vegetation fire within 10 km of the query location, detected at 6.704, 81.258 on 2026-10-22 07:55 UTC.
+
+**Fire danger**
+Today's fire danger class is Low (FWI 8.0).
+
+**Hazards**
+There is a nearby active fire, and the recommended actions are to monitor the fire front, prepare evacuation routes, and alert crews in the area.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Data gaps**
+No evidence in the knowledge graph indicates that satellite evidence disagrees with the selected image about fire.",correct,
+B-Q0567,mas,Is the fire danger at Kurunegala rising over the last five days?,Fire danger has been rising.,"**Answer**
+Yes, the fire danger at Kurunegala is rising over the last five days.",correct,
+B-Q0594,mas,Has the fire danger near Ratnapura been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.6828, 80.3992; closest 2.8 km, detected 2026-10-22 02:04 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger near Ratnapura has not been raised because of a nearby fire.",correct,
+B-Q0475,mas,Is the fire danger at Monaragala rising over the last five days?,Fire danger has been falling.,"**Answer**
+No, the fire danger at Monaragala is not rising over the last five days.",correct,
+B-Q0703,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0147-r12-img; closest 0.8 km, detected 2026-10-22 07:10 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the satellite data contradicts what the image shows.",correct,
+B-Q0691,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0141-r12-img; closest 0.8 km, detected 2026-10-21 17:50 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the satellite data does not contradict what the image shows.",correct,
+B-Q0608,mas,Has the fire danger near Kandy been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.2906, 80.6337; closest 3.8 km, detected 2026-10-22 06:55 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire danger near Kandy has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Pre-position resources; Restrict ignition sources.",correct,
+B-Q0487,mas,Has the fire danger near Manaus been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: -3.1190, -60.0217; closest 8.8 km, detected 2026-10-22 07:05 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire danger near Manaus has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Pre-position resources; Restrict ignition sources.",correct,
+B-Q0577,mas,Is the fire danger at Kurunegala rising over the last five days?,Fire danger has been rising.,"**Answer**
+Yes, the fire danger at Kurunegala is rising over the last five days. There is a nearby active fire within 10 km, and the fire danger is elevated to Extreme due to the active fire.",correct,
+B-Q0123,mas,"What hazards should crews at Kruger Park expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Kruger Park should expect a nearby active fire and take the recommended actions.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0528,mas,What is the fire danger level at Nuwara Eliya today?,The fire danger class today is high.,"**Answer**
+Today's fire danger class is High (FWI 29.6). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Situation**
+There is 1 likely vegetation fire within 10 km of the location, detected at 2026-10-22 01:52 UTC, 5.8 km away.
+
+**Fire danger**
+Today's fire danger class is High (FWI 29.6). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Hazards**
+There is a nearby active fire, with 1 likely vegetation-fire hotspot within 10 km of the location, detected at 2026-10-22 01:52 UTC, 5.8 km away. Elevated danger near an active fire is present.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0693,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0142-r12-img; closest 0.7 km, detected 2026-10-22 06:01 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the satellite data does not contradict what the image shows.",correct,
+B-Q0507,mas,What is the fire danger level at Anuradhapura today?,The fire danger class today is high.,"**Answer**
+Today's fire danger class is High (FWI 29.3). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Situation**
+There is 1 likely vegetation fire within 10 km of the location, detected at 8.339, 80.431 on 2026-10-22 04:38 UTC, 4.3 km away.
+
+**Fire danger**
+Today's fire danger class is High (FWI 29.3). The fire danger is rising over the last 5 days. Rule R11 flags elevated danger near an active fire, raising the danger to VeryHigh.
+
+**Hazards**
+There is a nearby active fire, with 1 likely vegetation fire hotspot within 10 km, detected at 8.339, 80.431 on 2026-10-22 04:38 UTC, 4.3 km away. Elevated danger near an active fire is present.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",wrong,
+B-Q0972,mas,"What hazards should crews at Sigiriya expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Sigiriya should expect nearby active fires and elevated fire danger near an active fire.
+
+**Hazards**
+Nearby active fire: 3 likely vegetation-fire hotspots within 10 km, closest 7.2 km. Elevated danger near an active fire: FWI 29.1 (High) with an active fire 7.2 km away.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area. Pre-position resources; Restrict ignition sources.",correct,
+B-Q0417,mas,Is the fire danger at Kurunegala rising over the last five days?,Fire danger has been falling.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4863, 80.3623; closest 6.0 km, detected 2026-10-22 04:01 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger at Kurunegala is not rising over the last five days.",correct,
+B-Q0134,mas,What is the fire danger level at Knuckles Range today?,The fire danger class today is low.,"**Answer**
+Today's fire danger class is Low (FWI 6.5).",correct,
+B-Q0810,mas,"What hazards should crews at Knuckles Range expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Knuckles Range should expect nearby active fires and elevated danger near an active fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0392,mas,Has the fire danger near Monaragala been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Answer**
+No, the fire danger near Monaragala has not been raised because of a nearby fire.",correct,
+B-Q1027,mas,What is the fire danger level at Anuradhapura today?,The fire danger class today is high.,"**Answer**
+Today's fire danger class is High (FWI 27.8).",correct,
+B-Q0763,mas,What is the fire danger level at Ella today?,The fire danger class today is moderate.,"**Answer**
+Today's fire danger class is Moderate (FWI 14.9). Rule R09 also flags a nearby active fire.",correct,
+B-Q0508,mas,Has the fire danger near Anuradhapura been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 8.3114, 80.4037; closest 4.3 km, detected 2026-10-22 04:38 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire danger near Anuradhapura has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Pre-position resources; Restrict ignition sources.",correct,
+B-Q0627,mas,Is the fire danger at Polonnaruwa rising over the last five days?,Fire danger has been falling.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.9403, 81.0188; closest 2.3 km, detected 2026-10-22 04:56 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger at Polonnaruwa is not rising over the last five days.",correct,
+B-Q0593,mas,What is the fire danger level at Ratnapura today?,The fire danger class today is moderate.,"**Answer**
+Today's fire danger class is Moderate (FWI 15.9).
+
+**Situation**
+There is one likely vegetation fire within 10 km of the location, detected at 2.8 km away on 2026-10-22 02:04 UTC.
+
+**Fire danger**
+The Fire Weather Index (FWI) at the location on 2026-10-22 is 15.9, indicating a Moderate fire danger class. The FWI trend over the last 5 days is about the same, with values ranging from 15.9 to 17.0.
+
+**Hazards**
+There is a nearby active fire within 10 km, detected at 2.8 km away on 2026-10-22 02:04 UTC.
+
+**Recommended actions**
+Monitor the fire front, prepare evacuation routes, and alert crews in the area.",correct,
+B-Q0655,mas,"What hazards should crews at Sigiriya expect, and what should they do?","Hazards: satellite data conflicting with the image, with matching actions.","**Answer**
+Crews at Sigiriya should expect no wildfire hazards based on the current evidence.
+
+**Hazards**
+No SAFETY-CRITICAL hazards are present.",wrong,
+B-Q0353,mas,"What hazards should crews at Badulla expect, and what should they do?","Hazards: an active fire nearby, a spreading fire, with matching actions.","**Answer**
+Crews at Badulla should expect hazards from a nearby active fire and a spreading fire.
+
+**Hazards**
+A nearby active fire is within 10 km, with the closest hotspot 4.8 km away. The fire is spreading, with fire radiative power rising from 19.2 to 34.6 MW.
+
+**Recommended actions**
+Monitor the fire front and prepare evacuation routes. Alert crews in the area and request aerial support. Establish a safety zone.",correct,
+B-Q0935,mas,What is the fire danger level at Ratnapura today?,The fire danger class today is very high.,"**Answer**
+Today's fire danger class is VeryHigh (FWI 42.8). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Situation**
+There are 3 thermal detections within 10 km of the location, including 2 likely vegetation fires and 1 persistent static source.
+
+**Fire danger**
+Today's fire danger class is VeryHigh (FWI 42.8). The FWI trend over the last 5 days is falling.
+
+**Hazards**
+Nearby active fire: 2 likely vegetation-fire hotspot(s) within 10 km of the query location; closest 8.5 km, detected 2026-10-22 05:15 UTC. Elevated danger near an active fire: FWI 42.8 (VeryHigh) on 2026-10-22T00:00:00Z at the query location with an active fire 8.5 km away.
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area. Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0815,mas,What is the fire danger level at Kruger Park today?,The fire danger class today is high.,"**Answer**
+Today's fire danger class is High (FWI 28.5). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Situation**
+There is one likely vegetation fire within 10 km of Kruger Park, detected at 6.9 km away on 2026-10-22 03:18 UTC.",correct,
+B-Q0706,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict the image.",correct,
+B-Q0685,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0139-r12-img; closest 0.4 km, detected 2026-10-22 05:27 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the satellite data contradicts what the image shows because the image scored fire 0.22 (below its threshold 0.45), but a satellite hotspot lies 0.4 km from the image location.",correct,
+B-Q0299,mas,"What hazards should crews at Ella expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Ella should expect nearby active fires and take the recommended actions.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0649,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: record B0124-r12-img; closest 0.8 km, detected 2026-10-22 09:25 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the satellite data does not contradict what the image shows.",correct,
+B-Q0954,mas,"What hazards should crews at Kelowna expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Kelowna should expect nearby active fire and elevated danger near an active fire.
+
+**Hazards**
+Nearby active fire: Monitor the fire front; Prepare evacuation routes; Alert crews in the area. Elevated danger near an active fire: Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0004,mas,What is the fire danger level at Anuradhapura today?,The fire danger class today is low.,"**Answer**
+Today's fire danger class is Low (FWI 7.2). Rule R09 also flags a nearby active fire.",correct,
+B-Q0641,mas,Does the satellite data contradict what this image shows?,Yes: a satellite hotspot near the image contradicts the image's below-threshold fire score.,"**Answer**
+Yes, the satellite data contradicts what the image shows because a satellite hotspot lies 0.1 km from the image location and was detected 3 hours before the image was captured.
+
+**Situation**
+There is one thermal detection within 10 km of the image location, classified as a likely vegetation fire, detected at 2026-10-22 03:19 UTC.
+
+**Fire danger**
+Today's fire danger class is Low (FWI 8.0).
+
+**Hazards**
+There is a nearby active fire, with a likely vegetation-fire hotspot within 0.1 km of the query location. Recommended actions include monitoring the fire front, preparing evacuation routes, and alerting crews in the area. Satellite scene conflict: Image B0121-r12-img scored fire 0.35 (below its threshold 0.45), but a satellite hotspot lies 0.1 km from the image location and was detected 3 hours before the image was captured. Recommended actions include verifying on scene (drone or ground check).
+
+**Recommended actions**
+Monitor the fire front; Prepare evacuation routes; Alert crews in the area. Verify on scene (drone or ground check).
+
+**Data gaps**
+No evidence in the knowledge graph indicates whether the score exceeds its threshold or what label the system assigns to the record.",correct,
+B-Q0269,mas,"What hazards should crews at Monaragala expect, and what should they do?","Hazards: an active fire nearby, a spreading fire, with matching actions.","**Answer**
+Crews at Monaragala should expect nearby active fire and spreading fire hazards. The recommended actions are to monitor the fire front, prepare evacuation routes, alert crews in the area, request aerial support, and establish a safety zone.",correct,
+B-Q0502,mas,Is the fire danger at Kruger Park rising over the last five days?,Fire danger has been rising.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: -24.0110, 31.4850; closest 1.0 km, detected 2026-10-22 04:13 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire danger at Kruger Park is rising over the last five days.",correct,
+B-Q0721,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict what the image shows.",correct,
+B-Q0069,mas,"What hazards should crews at Knuckles Range expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Knuckles Range should expect a nearby active fire and take the recommended actions.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0501,mas,Has the fire danger near Kruger Park been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: -24.0110, 31.4850; closest 1.0 km, detected 2026-10-22 04:13 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger near Kruger Park has not been raised because of a nearby fire.",correct,
+B-Q0554,mas,Has the fire danger near Nuwara Eliya been raised because of a nearby fire?,Yes: the danger is raised because an active fire is nearby while fire weather is high.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.9497, 80.7891; closest 2.8 km, detected 2026-10-22 02:05 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Yes, the fire danger near Nuwara Eliya has been raised because of a nearby fire.
+
+**Recommended actions**
+Recommended actions: Pre-position resources; Restrict ignition sources.",correct,
+B-Q0661,mas,Does the satellite data contradict what this image shows?,No: the satellite data does not contradict the image.,"**Answer**
+No, the satellite data does not contradict what the image shows.
+
+**Situation**
+There is one likely vegetation fire hotspot within 10 km of the query location, detected 2026-10-21 06:30 UTC.",correct,
+B-Q0462,mas,Has the fire danger near Hambantota been raised because of a nearby fire?,No: the danger level is not raised by a nearby fire.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.1240, 81.1180; closest 5.8 km, detected 2026-10-22 03:01 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger near Hambantota has not been raised because of a nearby fire.",correct,
+B-Q0468,mas,What is the fire danger level at Knuckles Range today?,The fire danger class today is very high.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 7.4500, 80.8000; closest 8.4 km, detected 2026-10-22 01:59 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+Today's fire danger class is VeryHigh (FWI 45.2). Rule R11 also flags elevated danger because an active fire is nearby.
+
+**Situation**
+There is 1 likely vegetation fire hotspot within 10 km of the Knuckles Range, detected at 2026-10-22 01:59 UTC, 8.4 km away.
+
+**Fire danger**
+Today's fire danger class is VeryHigh (FWI 45.2). Rule R11 also flags elevated danger because an active fire is nearby.",correct,
+B-Q0882,mas,"What hazards should crews at Badulla expect, and what should they do?","Hazards: danger raised by a nearby fire, an active fire nearby, with matching actions.","**Answer**
+Crews at Badulla should expect nearby active fire and elevated danger near an active fire.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area; Pre-position resources; Restrict ignition sources.",correct,
+B-Q0537,mas,Is the fire danger at Sacramento rising over the last five days?,Fire danger has been falling.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 38.5816, -121.4944; closest 2.4 km, detected 2026-10-22 01:55 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger at Sacramento is not rising over the last five days.",correct,
+B-Q0509,mas,Is the fire danger at Anuradhapura rising over the last five days?,Fire danger has been rising.,"**Answer**
+Yes, the fire danger at Anuradhapura is rising over the last five days. There is a nearby active fire, and the fire danger is elevated due to the active fire.",correct,
+B-Q0822,mas,"What hazards should crews at Nuwara Eliya expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Nuwara Eliya should expect a nearby active fire and take the recommended actions.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0005,mas,"What hazards should crews at Anuradhapura expect, and what should they do?","Hazards: an active fire nearby, with matching actions.","**Answer**
+Crews at Anuradhapura should expect a nearby active fire and take the recommended actions to mitigate this hazard.
+
+**Recommended actions**
+Recommended actions: Monitor the fire front; Prepare evacuation routes; Alert crews in the area.",correct,
+B-Q0393,mas,Is the fire danger at Monaragala rising over the last five days?,Fire danger has been rising.,"**Answer**
+Yes, the fire danger at Monaragala is rising over the last five days.",correct,
+B-Q0634,mas,Is the fire danger at Hambantota rising over the last five days?,Fire danger has been falling.,"**Hazards** nearby active fire: 1 likely vegetation-fire hotspot(s) within 10 km of query location: 6.1240, 81.1180; closest 7.3 km, detected 2026-10-22 02:13 UTC. Recommended actions (FFOnto vocabulary): Monitor the fire front; Prepare evacuation routes; Alert crews in the area.
+
+**Answer**
+No, the fire danger at Hambantota is not rising over the last five days; the Fire Weather Index trend is falling.",correct,
+B-Q0352,mas,What is the fire danger level at Badulla today?,The fire danger class today is moderate.,"**Answer**
+Today's fire danger class is Moderate (FWI 16.4). Rule R11 does not flag elevated danger because there is no nearby active fire that raises the danger class.
+
+**Situation**
+There are 4 likely vegetation-fire hotspots within 10 km of the query location, detected over the last 2 days.
+
+**Fire danger**
+Today's fire danger class is Moderate (FWI 16.4). The FWI trend over the last 5 days is falling.
+
+**Hazards**
+There is a nearby active fire with 4 likely vegetation-fire hotspots within 10 km, detected over the last 2 days. The fire is spreading, with fire radiative power rising from 19.2 to 34.6 MW between the last two satellite passes.
+
+**Recommended actions**
+Monitor the fire front, prepare evacuation routes, and alert crews in the area due to the nearby active fire. Prepare evacuation routes, request aerial support, and establish a safety zone due to the spreading fire.",correct,

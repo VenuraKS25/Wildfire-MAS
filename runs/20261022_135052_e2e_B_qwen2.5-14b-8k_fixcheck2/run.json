@@ -1,0 +1,28 @@
+{
+  "part": "B",
+  "systems": [
+    "mas"
+  ],
+  "dataset": "/home/cse/Documents/wildfire-mas/eval/datasets/golden_partB.jsonl",
+  "split": "test",
+  "limit": 112,
+  "qtypes": [
+    "L6",
+    "L7",
+    "L8",
+    "L9",
+    "L11"
+  ],
+  "answer_model": "qwen2.5:14b-8k",
+  "judge_model": "gpt-oss:20b-8k",
+  "example_pool": "all",
+  "k": 8,
+  "context_window": 8192,
+  "t2s_engine": "compact",
+  "started": "2026-10-22T13:37:54",
+  "finished": "2026-10-22T13:50:52",
+  "throughput": {
+    "mas": 519.1
+  },
+  "graded_at": "2026-10-22T14:05:00"
+}

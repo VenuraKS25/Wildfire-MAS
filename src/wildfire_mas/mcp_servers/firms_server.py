@@ -28,6 +28,12 @@ async def get_hotspots(area: str | None = None, lat: float | None = None, lon: f
 
 
 @server.tool()
+async def describe_location(lat: float, lon: float, instrument: str | None = None) -> dict:
+    """Where a point is: protected area / forest, district, nearest place, land cover, fire context."""
+    return await in_thread(_tk.geo_describe, lat=lat, lon=lon, instrument=instrument)
+
+
+@server.tool()
 async def key_status() -> dict:
     """Current FIRMS MAP_KEY transaction usage."""
     return await in_thread(_tk.firms_key_status)

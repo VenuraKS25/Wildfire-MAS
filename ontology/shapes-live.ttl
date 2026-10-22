@@ -1,6 +1,6 @@
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix ffonto:  <http://purl.org/ffonto#> .
-@prefix ffv:  <http://purl.org/ffonto/vocab#> .
+@prefix ffontov:  <http://purl.org/ffonto/vocab#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix geo:  <http://www.opengis.net/ont/geosparql#> .
@@ -29,8 +29,8 @@ ffonto:HotspotClassificationShape a sh:NodeShape ;
     sh:property [ sh:path ffonto:confidence ; sh:datatype xsd:double ; sh:minCount 1 ;
                   sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
     sh:property [ sh:path ffonto:detectionCategory ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:in ( ffv:LikelyVegetationFire ffv:LowConfidenceDetection ffv:PersistentStaticHeatSource
-                          ffv:StaticLandHeatSource ffv:VolcanicHeatSource ffv:OffshoreHeatSource ) ] ;
+                  sh:in ( ffontov:LikelyVegetationFire ffontov:LowConfidenceDetection ffontov:PersistentStaticHeatSource
+                          ffontov:StaticLandHeatSource ffontov:VolcanicHeatSource ffontov:OffshoreHeatSource ) ] ;
     sh:property [ sh:path ffonto:isWildfireEvidence ; sh:datatype xsd:boolean ; sh:minCount 1 ] ;
     sh:property [ sh:path ffonto:classificationReason ; sh:minCount 1 ] .
 
@@ -47,7 +47,7 @@ ffonto:LiveWeatherRecordShape a sh:NodeShape ;
 ffonto:LiveHazardShape a sh:NodeShape ;
     sh:targetClass ffonto:LiveHazard ;
     sh:property [ sh:path ffonto:hasHazardType ; sh:minCount 1 ; sh:maxCount 1 ;
-                  sh:in ( ffv:NearbyActiveFire ffv:SpreadingFire ffv:ElevatedDangerNearActiveFire ffv:SatelliteSceneConflict ) ] ;
+                  sh:in ( ffontov:NearbyActiveFire ffontov:SpreadingFire ffontov:ElevatedDangerNearActiveFire ffontov:SatelliteSceneConflict ) ] ;
     sh:property [ sh:path ffonto:derivedByRule ; sh:minCount 1 ; sh:pattern "^R(09|1[0-2])$" ] ;
     sh:property [ sh:path prov:wasDerivedFrom ; sh:minCount 1 ] ;
     sh:property [ sh:path rdfs:comment ; sh:minCount 1 ] .

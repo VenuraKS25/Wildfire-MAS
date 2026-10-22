@@ -12,20 +12,20 @@ FFO = "http://purl.org/ffonto#"
 
 def test_guard_blocks_writes_service_and_unknown_terms(settings):
     g = build_guard(settings)
-    ok = g.check(f"PREFIX ffo: <{FFO}> SELECT ?h WHERE {{ ?h a ffo:SatelliteHotspot ; ffo:frpMW ?f }}")
+    ok = g.check(f"PREFIX ffonto: <{FFO}> SELECT ?h WHERE {{ ?h a ffonto:SatelliteHotspot ; ffonto:frpMW ?f }}")
     assert ok.ok, ok.errors
     assert ok.query.rstrip().endswith("LIMIT 500")
-    assert not g.check(f"PREFIX ffo: <{FFO}> DELETE WHERE {{ ?s ffo:frpMW ?o }}").ok
+    assert not g.check(f"PREFIX ffonto: <{FFO}> DELETE WHERE {{ ?s ffonto:frpMW ?o }}").ok
     assert not g.check("SELECT * WHERE { SERVICE <http://evil.example/sparql> { ?s ?p ?o } }").ok
-    bad = g.check(f"PREFIX ffo: <{FFO}> SELECT ?x WHERE {{ ?x ffo:madeUpProperty ?y }}")
+    bad = g.check(f"PREFIX ffonto: <{FFO}> SELECT ?x WHERE {{ ?x ffonto:madeUpProperty ?y }}")
     assert not bad.ok and any("madeUpProperty" in e for e in bad.errors)
-    capped = g.check(f"PREFIX ffo: <{FFO}> SELECT ?h WHERE {{ ?h a ffo:SatelliteHotspot }} LIMIT 99999")
+    capped = g.check(f"PREFIX ffonto: <{FFO}> SELECT ?h WHERE {{ ?h a ffonto:SatelliteHotspot }} LIMIT 99999")
     assert capped.ok and "LIMIT 500" in capped.query
     # undeclared standard prefix is added automatically
     auto = g.check("SELECT ?c ?l WHERE { ?c skos:prefLabel ?l }")
     assert auto.ok and "PREFIX skos:" in auto.query
     # strings and data IRIs are fine
-    s = g.check(f'PREFIX ffo: <{FFO}> SELECT ?h WHERE {{ ?h ffo:fromProduct "DELETE:x" . '
+    s = g.check(f'PREFIX ffonto: <{FFO}> SELECT ?h WHERE {{ ?h ffonto:fromProduct "DELETE:x" . '
                 f'FILTER(?h != <{settings.ns["data"]}hotspot/abc>) }}')
     assert s.ok, s.errors
 
@@ -83,11 +83,11 @@ def test_rules_r09_to_r12(settings):
     assert run.derived["R10_event"] == 2  # main cluster + far hotspot
     assert store.cleared == [settings.graph("inferred_live")]
     graph, ttl = store.inserted[0]
-    assert graph == settings.graph("inferred_live") and "ffo:LiveFireEvent" in ttl and 'ffo:derivedByRule "R11"' in ttl
+    assert graph == settings.graph("inferred_live") and "ffonto:LiveFireEvent" in ttl and 'ffonto:derivedByRule "R11"' in ttl
     # FFOnto's hazard model, so CQ24/CQ25 list live hazards
-    assert "a ffo:Hazard" in ttl and "ffo:hasHazardType ffv:ElevatedDangerNearActiveFire" in ttl
-    assert "prov:wasDerivedFrom" in ttl and "rdfs:comment" in ttl and "ffo:raisedDangerClass ffv:FWIDangerVeryHigh" in ttl
-    assert 'ffo:eventCode "live-' in ttl and "ffo:inEvent" in ttl
+    assert "a ffonto:Hazard" in ttl and "ffonto:hasHazardType ffontov:ElevatedDangerNearActiveFire" in ttl
+    assert "prov:wasDerivedFrom" in ttl and "rdfs:comment" in ttl and "ffonto:raisedDangerClass ffontov:FWIDangerVeryHigh" in ttl
+    assert 'ffonto:eventCode "live-' in ttl and "ffonto:inEvent" in ttl
 
 
 def test_rules_no_hazard_when_fire_is_far(settings):

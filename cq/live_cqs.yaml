@@ -22,16 +22,16 @@
   relax: {radius_km: [10, 25, 50], days: [1, 2, 5]}
   post_filter: {kind: distance, lat: lat, lon: lon, radius: radius_km, row_lat: lat, row_lon: lon}
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
     PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
     SELECT ?h ?lat ?lon ?t ?frp ?product ?category ?wildfire ?confidence (GROUP_CONCAT(?reason; separator=" | ") AS ?reasons)
     WHERE {
-      ?h a ffo:SatelliteHotspot ; ffo:latitude ?lat ; ffo:longitude ?lon ; ffo:acquiredAt ?t ; ffo:fromProduct ?product .
-      OPTIONAL { ?h ffo:frpMW ?frp }
-      ?c ffo:aboutHotspot ?h ; ffo:confidence ?confidence ; ffo:isWildfireEvidence ?wildfire ;
-         ffo:detectionCategory ?cat .
+      ?h a ffonto:SatelliteHotspot ; ffonto:latitude ?lat ; ffonto:longitude ?lon ; ffonto:acquiredAt ?t ; ffonto:fromProduct ?product .
+      OPTIONAL { ?h ffonto:frpMW ?frp }
+      ?c ffonto:aboutHotspot ?h ; ffonto:confidence ?confidence ; ffonto:isWildfireEvidence ?wildfire ;
+         ffonto:detectionCategory ?cat .
       ?cat skos:prefLabel ?category .
-      OPTIONAL { ?c ffo:classificationReason ?reason }
+      OPTIONAL { ?c ffonto:classificationReason ?reason }
       FILTER(?lat >= {{lat_min}} && ?lat <= {{lat_max}} && ?lon >= {{lon_min}} && ?lon <= {{lon_max}})
       FILTER(?t >= {{since}})
     }
@@ -45,19 +45,19 @@
     site: {type: iri}
   required_vars: [hz]
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
     PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
     PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
     PREFIX prov: <http://www.w3.org/ns/prov#>
     SELECT ?hz ?hazard ?rule ?explanation ?raised (GROUP_CONCAT(DISTINCT ?ev; separator=" ") AS ?evidence)
            (GROUP_CONCAT(DISTINCT ?actionLabel; separator=" | ") AS ?actions)
     WHERE {
-      ?hz a ffo:LiveHazard ; ffo:affectsSite {{site}} ; ffo:hasHazardType ?ht ; ffo:derivedByRule ?rule ;
+      ?hz a ffonto:LiveHazard ; ffonto:affectsSite {{site}} ; ffonto:hasHazardType ?ht ; ffonto:derivedByRule ?rule ;
           rdfs:comment ?explanation .
       ?ht skos:prefLabel ?hazard .
       OPTIONAL { ?hz prov:wasDerivedFrom ?ev }
-      OPTIONAL { ?hz ffo:raisedDangerClass/skos:prefLabel ?raised }
-      OPTIONAL { ?ht ffo:mitigatedBy/skos:prefLabel ?actionLabel }
+      OPTIONAL { ?hz ffonto:raisedDangerClass/skos:prefLabel ?raised }
+      OPTIONAL { ?ht ffonto:mitigatedBy/skos:prefLabel ?actionLabel }
     }
     GROUP BY ?hz ?hazard ?rule ?explanation ?raised
     ORDER BY ?rule
@@ -69,17 +69,17 @@
     site: {type: iri}
   required_vars: [date, fwi]
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
     PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
     SELECT ?w ?date ?fwi ?ffmc ?dmc ?dc ?isi ?bui ?tempC ?rhPct ?windKmh ?rainMm ?danger
     WHERE {
-      ?w a ffo:LiveWeatherRecord ; ffo:atSite {{site}} ; ffo:observationDate ?date ; ffo:fwi ?fwi .
-      OPTIONAL { ?w ffo:ffmc ?ffmc ; ffo:dmc ?dmc ; ffo:dc ?dc ; ffo:isi ?isi ; ffo:bui ?bui }
-      OPTIONAL { ?w ffo:airTemperatureC ?tempC }
-      OPTIONAL { ?w ffo:relativeHumidityPct ?rhPct }
-      OPTIONAL { ?w ffo:windSpeedKmh ?windKmh }
-      OPTIONAL { ?w ffo:rainMm ?rainMm }
-      OPTIONAL { ?w ffo:dangerClass/skos:prefLabel ?danger }
+      ?w a ffonto:LiveWeatherRecord ; ffonto:atSite {{site}} ; ffonto:observationDate ?date ; ffonto:fwi ?fwi .
+      OPTIONAL { ?w ffonto:ffmc ?ffmc ; ffonto:dmc ?dmc ; ffonto:dc ?dc ; ffonto:isi ?isi ; ffonto:bui ?bui }
+      OPTIONAL { ?w ffonto:airTemperatureC ?tempC }
+      OPTIONAL { ?w ffonto:relativeHumidityPct ?rhPct }
+      OPTIONAL { ?w ffonto:windSpeedKmh ?windKmh }
+      OPTIONAL { ?w ffonto:rainMm ?rainMm }
+      OPTIONAL { ?w ffonto:dangerClass/skos:prefLabel ?danger }
     }
     ORDER BY ?date
 
@@ -90,13 +90,13 @@
     site: {type: iri}
   required_vars: [ev]
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
     SELECT ?ev ?eventCode ?firstSeen ?lastSeen ?count ?totalFrp ?growth
     WHERE {
-      ?ev a ffo:LiveFireEvent ; ffo:nearSite {{site}} ; ffo:firstSeen ?firstSeen ; ffo:lastSeen ?lastSeen ;
-          ffo:hotspotCount ?count ; ffo:totalFrpMW ?totalFrp .
-      OPTIONAL { ?ev ffo:eventCode ?eventCode }
-      OPTIONAL { ?hz ffo:inEvent ?ev ; ffo:frpGrowthRatio ?growth }
+      ?ev a ffonto:LiveFireEvent ; ffonto:nearSite {{site}} ; ffonto:firstSeen ?firstSeen ; ffonto:lastSeen ?lastSeen ;
+          ffonto:hotspotCount ?count ; ffonto:totalFrpMW ?totalFrp .
+      OPTIONAL { ?ev ffonto:eventCode ?eventCode }
+      OPTIONAL { ?hz ffonto:inEvent ?ev ; ffonto:frpGrowthRatio ?growth }
     }
     ORDER BY DESC(?lastSeen)
 
@@ -107,12 +107,12 @@
     record: {type: iri}
   required_vars: [wkt]
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
     SELECT ?wkt ?captureTime ?event ?eventCode ?site ?siteName WHERE {
-      OPTIONAL { {{record}} ffo:centerWKT ?wkt }
-      OPTIONAL { {{record}} ffo:captureTime ?captureTime }
-      OPTIONAL { {{record}} ffo:aboutEvent ?event . OPTIONAL { ?event ffo:eventCode ?eventCode } }
-      OPTIONAL { {{record}} ffo:atSite ?site . OPTIONAL { ?site ffo:siteName ?siteName } }
+      OPTIONAL { {{record}} ffonto:centerWKT ?wkt }
+      OPTIONAL { {{record}} ffonto:captureTime ?captureTime }
+      OPTIONAL { {{record}} ffonto:aboutEvent ?event . OPTIONAL { ?event ffonto:eventCode ?eventCode } }
+      OPTIONAL { {{record}} ffonto:atSite ?site . OPTIONAL { ?site ffonto:siteName ?siteName } }
     } LIMIT 1
 
 - id: CQL06
@@ -125,10 +125,10 @@
   expect: {params: {hazard: "http://purl.org/ffonto/vocab#NearbyActiveFire"}, min_rows: 3,
            contains: {actionLabel: "evacuation"}}
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
     PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
     SELECT ?hazardLabel ?action ?actionLabel WHERE {
-      {{hazard}} skos:prefLabel ?hazardLabel ; ffo:mitigatedBy ?action .
+      {{hazard}} skos:prefLabel ?hazardLabel ; ffonto:mitigatedBy ?action .
       ?action skos:prefLabel ?actionLabel .
     }
 
@@ -143,11 +143,11 @@
     days: {type: int, default: 2}
   required_vars: [category]
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
     PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
     SELECT ?category ?wildfire (COUNT(?h) AS ?n) WHERE {
-      ?h a ffo:SatelliteHotspot ; ffo:latitude ?lat ; ffo:longitude ?lon ; ffo:acquiredAt ?t .
-      ?c ffo:aboutHotspot ?h ; ffo:isWildfireEvidence ?wildfire ; ffo:detectionCategory/skos:prefLabel ?category .
+      ?h a ffonto:SatelliteHotspot ; ffonto:latitude ?lat ; ffonto:longitude ?lon ; ffonto:acquiredAt ?t .
+      ?c ffonto:aboutHotspot ?h ; ffonto:isWildfireEvidence ?wildfire ; ffonto:detectionCategory/skos:prefLabel ?category .
       FILTER(?lat >= {{lat_min}} && ?lat <= {{lat_max}} && ?lon >= {{lon_min}} && ?lon <= {{lon_max}})
       FILTER(?t >= {{since}})
     }
@@ -160,12 +160,12 @@
     record: {type: iri}
   required_vars: [hz]
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
-    PREFIX ffv: <http://purl.org/ffonto/vocab#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
+    PREFIX ffontov: <http://purl.org/ffonto/vocab#>
     PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
     PREFIX prov: <http://www.w3.org/ns/prov#>
     SELECT ?hz ?explanation (GROUP_CONCAT(?ev; separator=" ") AS ?evidence) WHERE {
-      ?hz a ffo:LiveHazard ; ffo:hasHazardType ffv:SatelliteSceneConflict ; prov:wasDerivedFrom {{record}} ;
+      ?hz a ffonto:LiveHazard ; ffonto:hasHazardType ffontov:SatelliteSceneConflict ; prov:wasDerivedFrom {{record}} ;
           rdfs:comment ?explanation .
       OPTIONAL { ?hz prov:wasDerivedFrom ?ev }
     } GROUP BY ?hz ?explanation
@@ -176,15 +176,74 @@
   params: {}
   required_vars: [site]
   sparql: |
-    PREFIX ffo: <http://purl.org/ffonto#>
+    PREFIX ffonto: <http://purl.org/ffonto#>
     PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
     PREFIX geo: <http://www.opengis.net/ont/geosparql#>
     SELECT ?site ?label ?lat ?lon ?wkt WHERE {
-      ?site a ffo:Site .
+      ?site a ffonto:Site .
       OPTIONAL { ?site rdfs:label ?l }
-      OPTIONAL { ?site ffo:siteName ?n }
+      OPTIONAL { ?site ffonto:siteName ?n }
       BIND(COALESCE(?l, ?n) AS ?label)
-      OPTIONAL { ?site ffo:latitude ?lat ; ffo:longitude ?lon }
+      OPTIONAL { ?site ffonto:latitude ?lat ; ffonto:longitude ?lon }
       OPTIONAL { ?site geo:hasGeometry/geo:asWKT ?wkt }
       FILTER(BOUND(?lat) || BOUND(?wkt))
     }
+
+- id: CQL10
+  question: "Which forests, protected areas and districts have likely wildfires in the last {days} days, and how many detections?"
+  intents: [situational_awareness, hazard_advice, trend]
+  params:
+    lat: {type: float, default: 7.87}        # default: whole of Sri Lanka
+    lon: {type: float, default: 80.77}
+    radius_km: {type: float, default: 250}
+    days: {type: int, default: 2}
+  required_vars: [n]
+  relax: {days: [2, 5, 10]}
+  sparql: |
+    PREFIX ffonto: <http://purl.org/ffonto#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+    SELECT ?area ?areaName ?designation ?district ?context (COUNT(DISTINCT ?h) AS ?n) (MAX(?t) AS ?latest) (MAX(?frp) AS ?maxFrp)
+    WHERE {
+      ?h a ffonto:SatelliteHotspot ; ffonto:latitude ?lat ; ffonto:longitude ?lon ; ffonto:acquiredAt ?t .
+      ?c ffonto:aboutHotspot ?h ; ffonto:isWildfireEvidence true .
+      OPTIONAL { ?c ffonto:fireContext ?ctx . ?ctx skos:prefLabel ?context }
+      OPTIONAL { ?h ffonto:frpMW ?frp }
+      OPTIONAL { ?h ffonto:inDistrict ?district }
+      OPTIONAL { { ?h ffonto:withinProtectedArea ?area } UNION { ?h ffonto:withinForest ?area }
+                 ?area rdfs:label ?areaName . OPTIONAL { ?area ffonto:designation ?designation } }
+      FILTER(?lat >= {{lat_min}} && ?lat <= {{lat_max}} && ?lon >= {{lon_min}} && ?lon <= {{lon_max}})
+      FILTER(?t >= {{since}})
+    }
+    GROUP BY ?area ?areaName ?designation ?district ?context
+    ORDER BY DESC(?n)
+
+- id: CQL11
+  question: "Where exactly are the hotspots near a location: nearest place, district, protected area, land cover and likely kind of fire?"
+  intents: [situational_awareness, hazard_advice]
+  params:
+    lat: {type: float}
+    lon: {type: float}
+    radius_km: {type: float, default: 10}
+    days: {type: int, default: 2}
+  required_vars: [h]
+  relax: {radius_km: [10, 25, 50], days: [1, 2, 5]}
+  post_filter: {kind: distance, lat: lat, lon: lon, radius: radius_km, row_lat: lat, row_lon: lon}
+  sparql: |
+    PREFIX ffonto: <http://purl.org/ffonto#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+    SELECT ?h ?lat ?lon ?t ?frp ?where ?district ?areaName ?landCover ?context ?uncertaintyM WHERE {
+      ?h a ffonto:SatelliteHotspot ; ffonto:latitude ?lat ; ffonto:longitude ?lon ; ffonto:acquiredAt ?t .
+      ?c ffonto:aboutHotspot ?h ; ffonto:isWildfireEvidence true .
+      OPTIONAL { ?h ffonto:frpMW ?frp }
+      OPTIONAL { ?h ffonto:locationDescription ?where }
+      OPTIONAL { ?h ffonto:inDistrict ?district }
+      OPTIONAL { ?h ffonto:locationUncertaintyM ?uncertaintyM }
+      OPTIONAL { { ?h ffonto:withinProtectedArea ?pa } UNION { ?h ffonto:withinForest ?pa } ?pa rdfs:label ?areaName }
+      OPTIONAL { ?h ffonto:landCoverClass ?lc . ?lc skos:prefLabel ?landCover }
+      OPTIONAL { ?c ffonto:fireContext ?cx . ?cx skos:prefLabel ?context }
+      FILTER(?lat >= {{lat_min}} && ?lat <= {{lat_max}} && ?lon >= {{lon_min}} && ?lon <= {{lon_max}})
+      FILTER(?t >= {{since}})
+    }
+    ORDER BY DESC(?t)

@@ -57,6 +57,12 @@ class Toolkit:
         return HotspotClassifier.from_settings(self.s)
 
     @cached_property
+    def enricher(self):
+        from ..live.enrich import HotspotEnricher
+
+        return HotspotEnricher.from_settings(self.s)
+
+    @cached_property
     def lifter(self) -> LiveLifter:
         return LiveLifter(self.s)
 
@@ -131,6 +137,13 @@ class Toolkit:
             except FirmsError as e:
                 warnings.append(f"persistence check skipped: {e}")
         self.classifier.classify(res.hotspots, history)
+        if not self.s.get("ablation.hotspot_filter", True):     # ablation: no filter
+            for h in res.hotspots:
+                h.category, h.wildfire_evidence, h.reasons = "likely_vegetation_fire", True, ["filter disabled"]
+        contexts: dict = {}
+        if self.enricher.configured:
+            contexts = dict(self.enricher.enrich_all(res.hotspots))
+        warnings += self.enricher.warnings
         stored = 0
         if store and res.hotspots:
             doc = self.lifter.hotspots(res)
@@ -144,22 +157,39 @@ class Toolkit:
             "total": len(res.hotspots),
             "likely_wildfire": sum(1 for h in res.hotspots if h.wildfire_evidence),
             "by_category": dict(cats),
+            "by_context": contexts,      # wildfire_likely / agricultural_burning_likely / ... (enrichment)
             "hotspots": [h.to_dict() for h in ranked[:max_items]],
             "truncated": max(0, len(ranked) - max_items),
             "stored_triples": stored, "warnings": warnings,
         }
 
+    def geo_describe(self, lat: float, lon: float, instrument: str | None = None) -> dict:
+        """Where is this point: protected area / forest, district, nearest place, land cover, elevation."""
+        e = self.enricher.describe_point(float(lat), float(lon), instrument)
+        e["context"], e["context_reasons"] = self.enricher.context(e, None)
+        e["summary"] = self.enricher.summary(e)
+        e["layers_configured"] = self.enricher.configured
+        e["warnings"] = self.enricher.warnings
+        return e
+
     def firms_key_status(self) -> dict:
         return self.firms.key_status()
 
     # ------------------------------------------------------------------ weather
+    @staticmethod
+    def _site_iri(site: str | None) -> str | None:
+        """Only absolute IRIs are stored as the site (a bare name like 'Kandy' would be a relative IRI)."""
+        return site if site and re.match(r"^(https?|urn):", str(site)) else None
+
     def weather_current(self, lat: float, lon: float, site: str | None = None, store: bool = True) -> dict:
+        site = self._site_iri(site)
         w = self.weather.current(float(lat), float(lon))
         if store:
             self.store.insert_turtle(self.lifter.weather(w, site).serialize(), self.s.graph("live"))
         return w.__dict__
 
     def weather_fwi(self, lat: float, lon: float, site: str | None = None, store: bool = True) -> dict:
+        site = self._site_iri(site)
         r = self.weather.fwi(float(lat), float(lon))
         if store:
             # replace earlier versions of the same days (Open-Meteo revises recent hours)
@@ -182,6 +212,45 @@ class Toolkit:
             out += [{"id": cid, "question": c["title"], "params": {k: {"type": "string"} for k in c["focus"]},
                      "examples": c["examples"][:3], "source": "ffonto-v2"} for cid, c in self._core().items()]
         return {"cqs": out}
+
+    def kg_schema_catalog(self, select=None, live: bool = True) -> dict:
+        """Structure-aware chunks of the knowledge sources for the compact text-to-SPARQL fallback:
+        one card per class, property, SKOS concept and tested query (built once per process).
+
+        select: run the schema queries elsewhere (the evaluation uses ffonto-v2's endpoint); live: include
+        the live CQs (CQL01-CQL11) as query cards."""
+        own = select is None and live
+        if own and getattr(self, "_schema_catalog", None) is not None:
+            return self._schema_catalog
+        select = select or self.store.select
+        from ..kg.t2s_compact import SCHEMA_QUERIES, build_catalog
+
+        onto, vocab = self.s.graph("ontology"), self.s.graph("vocab")
+        rows = {}
+        for k, q in SCHEMA_QUERIES.items():
+            try:
+                rows[k] = select(q.format(onto=onto, vocab=vocab))
+            except Exception:  # noqa: BLE001 - store offline: cards from queries only
+                rows[k] = []
+        queries = []
+        for c in (self.catalog.by_id.values() if live else []):   # live CQs: {{param}} -> ?param (bound by code)
+            queries.append({"id": c.id, "question": c.question, "intents": c.intents,
+                            "sparql": re.sub(r"\{\{\s*(\w+)\s*\}\}", r"?\1", c.sparql)})
+        reg = {}
+        if self.bridge.configured and self.bridge.available():
+            reg = getattr(self.bridge.qa["cqs"], "REGISTRY", {}) or {}
+        for cid, meta in self._core().items():           # core CQs: the tested ffonto-v2 queries
+            q = getattr(reg.get(cid), "query", None)
+            if q:
+                queries.append({"id": cid, "question": meta["title"], "examples": meta.get("examples", [])[:2],
+                                "sparql": q})
+        guard = self.guard
+        cat = build_catalog(rows["classes"], rows["properties"], rows["concepts"], queries,
+                            dict(guard.default_prefixes), sorted(guard.allowed_terms))
+        out = {**cat.to_dict(), "stats": cat.stats()}
+        if own:
+            self._schema_catalog = out
+        return out
 
     def kg_run_cq(self, cq_id: str, params: dict) -> dict:
         if cq_id not in self.catalog.by_id and cq_id in self._core():
@@ -229,12 +298,12 @@ class Toolkit:
         data = self.s.ns["data"]
         site = f"{data}querysite/{hashlib.sha1(f'{float(lat):.4f},{float(lon):.4f}'.encode()).hexdigest()[:12]}"
         d = self.lifter.doc()
-        d.add_iri(site, "a", "ffo:Site")
+        d.add_iri(site, "a", "ffonto:Site")
         d.add(site, "rdfs:label", Lit(f"query location: {label}", lang="en"))
-        d.add(site, "ffo:siteName", f"query location: {label}")   # FFOnto's CQ08/CQ09 show sites by siteName
-        d.add(site, "ffo:latitude", round(float(lat), 6))
-        d.add(site, "ffo:longitude", round(float(lon), 6))
-        d.add(site, "ffo:isQueryLocation", True)
+        d.add(site, "ffonto:siteName", f"query location: {label}")   # FFOnto's CQ08/CQ09 show sites by siteName
+        d.add(site, "ffonto:latitude", round(float(lat), 6))
+        d.add(site, "ffonto:longitude", round(float(lon), 6))
+        d.add(site, "ffonto:isQueryLocation", True)
         self.store.insert_turtle(d.serialize(), self.s.graph("live"))
         return {"site": site, "label": f"query location: {label}", "lat": float(lat), "lon": float(lon)}
 
@@ -288,6 +357,7 @@ class Toolkit:
 TOOL_METHODS = {
     "firms.get_hotspots": "firms_get_hotspots",
     "firms.key_status": "firms_key_status",
+    "firms.describe_location": "geo_describe",
     "weather.current": "weather_current",
     "weather.fwi": "weather_fwi",
     "weather.geocode": "geo_geocode",
@@ -297,6 +367,7 @@ TOOL_METHODS = {
     "kg.run_rules": "kg_run_rules",
     "kg.register_site": "kg_register_site",
     "kg.text2sparql": "kg_text2sparql",
+    "kg.schema_catalog": "kg_schema_catalog",
     "rag.search": "rag_search",
     "vision.read_figure": "vision_read_figure",
     "vision.scene_graph": "vision_scene_graph",

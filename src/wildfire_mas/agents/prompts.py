@@ -41,11 +41,11 @@ Reply JSON: {"grades": [{"id": str, "relevant": bool}], "rewrite": str|null}
 "rewrite" is a better search query if fewer than two passages are relevant."""
 
 # ---- synthesis (CRM): one response schema per intent ----------------------------
-RESPONSE_SCHEMAS = {
-    "situational_awareness": ["Situation", "Fire danger", "Hazards", "Recommended actions", "Data gaps"],
-    "hazard_advice": ["Hazards", "Recommended actions", "Supporting evidence", "Data gaps"],
+RESPONSE_SCHEMAS = {   # every schema opens with "Answer": the direct reply to the question that was asked
+    "situational_awareness": ["Answer", "Situation", "Fire danger", "Hazards", "Recommended actions", "Data gaps"],
+    "hazard_advice": ["Answer", "Hazards", "Recommended actions", "Supporting evidence", "Data gaps"],
     "data_lookup": ["Answer", "Context", "Data gaps"],
-    "trend": ["Current value", "Trend", "What it means", "Data gaps"],
+    "trend": ["Answer", "Current value", "Trend", "What it means", "Data gaps"],
     "explanation": ["Explanation", "Key figures", "Related hazards and actions"],
 }
 
@@ -70,8 +70,25 @@ Rules:
 5. Satellite hotspots that are NOT likely wildfires (industrial, volcanic, offshore, persistent,
    low confidence) must not be described as wildfires.
 6. Use only these section titles, in this order: {sections}
+7. The first section, "Answer", replies to the exact question in one or two sentences, before any context:
+   - a yes/no question starts with "Yes" or "No";
+   - a question for a value (danger level, count, distance) states that value;
+   - when the evidence shows something is absent (a rule that did not fire, nothing within the search radius,
+     no growth), say "No" and what is absent. Absence shown by evidence is an answer, not a data gap.
+8. "Fire danger level" / "danger class" means today's FWI danger class from the fire weather evidence: answer
+   with that one class (e.g. "Today's fire danger class is High (FWI 29.6)"). If rule R11 flags elevated danger
+   near an active fire, say so in a separate sentence without naming a second class ("Rule R11 also flags
+   elevated danger because an active fire is nearby."). When asked whether danger was raised, name both
+   conditions: the nearby active fire and today's FWI class.
+9. For a trend, use the direction stated in the evidence ("rising", "falling" or "about the same").
+10. If the hotspot search was widened, first say what was (not) found within the first radius.
+11. For hazards, give the recommended actions listed with each hazard. When the question asks what to do, the
+   "Answer" itself names the hazards AND their actions.
 Style: {style}
-Reply JSON: {{"sections": [{{"title": str, "sentences": [{{"text": str, "cites": [str]}}]}}]}}"""
+Reply JSON: {{"sections": [{{"title": str, "sentences": [{{"text": str, "cites": [str]}}]}}],
+ "confidence": number}}
+"confidence" (0 to 1) is how likely it is that your answer is correct and complete given the evidence:
+low when evidence is missing, conflicting or only indirectly related to the question."""
 
 VERIFIER_SYSTEM = """Check each sentence against the evidence it cites. A sentence is supported only if
 every fact in it (numbers, places, times, hazards, actions) appears in the cited evidence.
