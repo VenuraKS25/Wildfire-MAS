@@ -1,0 +1,6 @@
+latitude,longitude,brightness,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight,type
+8.8735,79.9811,320.2,1,1,2026-04-22,344,Terra,MODIS,72,61.03,302.2,7.6,D,0
+8.8749,79.972,322.9,1,1,2026-04-22,344,Terra,MODIS,75,61.03,302.5,10,D,0
+9.1514,80.8596,315.2,1.1,1.1,2026-04-22,344,Terra,MODIS,0,61.03,300.5,9.4,D,0
+8.8873,79.9574,322.9,1.2,1.1,2026-04-22,946,Aqua,MODIS,76,61.03,301,11.3,D,0
+7.8866,80.0448,317.5,1.1,1,2026-04-25,1001,Aqua,MODIS,62,61.03,302.3,6.9,D,0

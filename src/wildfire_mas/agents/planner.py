@@ -181,14 +181,14 @@ class Planner:
             return Plan(intent=intent, urgency=urg, steps=steps,
                         synthesis="explain using documents and ontology facts; cite figures")
 
-        lookup_cq = None
+        lookup_cq, rerouted = None, False
         if intent == "data_lookup" and req.record and LIVE_TERMS.search(req.question or ""):
             # e.g. "does the satellite data contradict the image?": the record's CQs plus live data and rules
-            intent, lookup_cq = "situational_awareness", cls.get("cq")
+            intent, lookup_cq, rerouted = "situational_awareness", cls.get("cq"), True
         elif intent == "data_lookup" and has_loc and not req.record:
             # a value about a place (danger today, nearest fire, count of hotspots) needs fresh live data, not
             # only the stored graph: run the live pipeline, and keep the chosen CQ as an extra (optional) step
-            intent, lookup_cq = "situational_awareness", cls.get("cq")
+            intent, lookup_cq, rerouted = "situational_awareness", cls.get("cq"), True
         if intent == "data_lookup":
             cq = cls.get("cq")
             narrow = {k: cls.get(k) for k in ("site", "date", "event") if cls.get(k)}
@@ -213,6 +213,14 @@ class Planner:
         else:                       # ablation: later steps follow the live data directly
             rk = hs
         add("kg", "live hazards and mitigating actions for the site", {"cq": "CQL02"}, [rk], optional=True)
+        from ..kg.t2s_router import pipeline as t2s_pipeline
+
+        # hybrid2-trust: the data question keeps its own KG step even when no CQ fits (-> Plan-then-Compile),
+        # as in the evaluated routing; the legacy pipeline answered it only when the planner had chosen a CQ
+        if rerouted and not lookup_cq and t2s_pipeline(self.s) == "hybrid2-trust":
+            add("kg", "answer with text-to-SPARQL (no CQ fits)",
+                {"cq": None, "question": req.question, "hints": cls.get("_hints", []), "intent": "data_lookup"},
+                [rk], optional=True)
         if lookup_cq and lookup_cq != "CQL02":
             add("kg", f"answer with {lookup_cq}", {"cq": lookup_cq, "question": req.question,
                                                     "hints": cls.get("_hints", []), "intent": "data_lookup"},

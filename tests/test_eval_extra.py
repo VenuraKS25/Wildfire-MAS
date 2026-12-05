@@ -299,6 +299,8 @@ def test_t2s_ablation_toggles_steps_and_restores(settings, tmp_path, monkeypatch
     ds = tmp_path / "a.jsonl"
     ds.write_text("\n".join(json.dumps({"id": f"A{i}", "question": f"q{i}", "gold_cq": "CQ01", "gold_route": "kg",
                                         "split": "test" if i else "dev"}) for i in range(4)))
+    import wildfire_mas.evaluation.t2s_ablation as ta
+    monkeypatch.setattr(ta, "check_window", lambda *a, **k: None)          # no Ollama in unit tests
     try:
         from wildfire_mas.evaluation.t2s_ablation import t2s_ablation
         out = t2s_ablation(settings, ds, configs=["zero_shot", "naive", "plus", "plus-no_bind", "plus-no_schema",
@@ -324,6 +326,7 @@ def test_main_e2e_writes_run_metadata_and_resources(settings, tmp_path, monkeypa
     pool.write_text(json.dumps({"question": "Is smoke visible?", "split": "dev"}) + "\n")
     monkeypatch.setattr(e2e, "LLMClient", lambda s, ov=None: _scripted(s))
     monkeypatch.setattr(harness, "preflight", lambda llm, slot: None)
+    monkeypatch.setattr(e2e, "embed_preflight", lambda s: None)          # no Ollama in unit tests
     import wildfire_mas.evaluation.world as world_mod
     real = world_mod.ScenarioWorld
     monkeypatch.setattr(world_mod, "ScenarioWorld", lambda s, **kw: real(s, store=RoutingStore([])))
@@ -344,6 +347,7 @@ def test_two_pass_no_judge_then_grade(settings, tmp_path, monkeypatch):
     write_partb(Generator(3, spec).generate(1), tmp_path, spec, 0.3)
     monkeypatch.setattr(e2e, "LLMClient", lambda s, ov=None: _scripted(s))
     monkeypatch.setattr(harness, "preflight", lambda llm, slot: None)
+    monkeypatch.setattr(e2e, "embed_preflight", lambda s: None)          # no Ollama in unit tests
     import wildfire_mas.evaluation.world as world_mod
     real = world_mod.ScenarioWorld
     monkeypatch.setattr(world_mod, "ScenarioWorld", lambda s, **kw: real(s, store=RoutingStore([])))

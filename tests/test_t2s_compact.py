@@ -178,10 +178,17 @@ def test_date_is_post_filtered_not_bound():
 
 
 def test_kg_agent_uses_compact_fallback(settings):
+    import copy
+
     from wildfire_mas.agents.state import EvidenceLedger, PlanStep, Request
     from wildfire_mas.agents.workers import Deps, kg_agent
+    from wildfire_mas.config import Settings
     from wildfire_mas.kg.cq import CQCatalog
     from wildfire_mas.llm import ScriptedLLM
+
+    raw = copy.deepcopy(settings.raw)
+    raw.setdefault("t2s", {}).update(pipeline="legacy", engine="compact")   # the agent before hybrid2-trust
+    settings = Settings(raw, settings.models, settings.root)
 
     cat = _catalog()
     seen = {}

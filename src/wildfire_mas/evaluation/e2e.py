@@ -40,6 +40,8 @@ from ..llm import LLMClient
 from .metrics import bootstrap_ci, cohen_kappa, mcnemar
 from .scenarios import DANGER, Scenario, load_scenarios
 
+# the NL-to-SPARQL pipeline inside the system (kg/t2s_router.py): mas = hybrid2-trust (the evaluated routing)
+T2S_SYSTEMS = {"t2s_legacy": "legacy", "t2s_template": "template"}
 ABLATIONS = {"no_iors": "iors", "no_verifier": "verifier", "no_crm": "crm", "no_ialt": "ialt",
              "no_filter": "hotspot_filter", "no_rules": "rules"}
 GRADE = {"correct": 1.0, "partial": 0.5, "wrong": 0.0, "no_answer": 0.0}
@@ -57,10 +59,30 @@ Judge only the facts in the reference. Do not reward length."""
 def settings_for(settings: Settings, system: str) -> Settings:
     if not system.startswith("mas-"):
         return settings
-    key = ABLATIONS[system.split("-", 1)[1]]
+    name = system.split("-", 1)[1]
     raw = copy.deepcopy(settings.raw)
-    raw.setdefault("ablation", {})[key] = False
+    if name in T2S_SYSTEMS:                      # same system, another NL-to-SPARQL pipeline in the KG agent
+        raw.setdefault("t2s", {})["pipeline"] = T2S_SYSTEMS[name]
+    else:
+        raw.setdefault("ablation", {})[ABLATIONS[name]] = False
     return Settings(raw, settings.models, settings.root)
+
+
+def t2s_routes(notes: list[str]) -> list[str]:
+    """The NL-to-SPARQL route(s) the KG agent took ("cq", "cq (nothing found, trusted)", "ptc (no CQ fits)", ...)."""
+    out = []
+    for n in notes:
+        if not (isinstance(n, str) and n.startswith("T2S route: ")):
+            continue
+        rt = n[len("T2S route: "):]
+        if rt.startswith("ptc (answer shape"):
+            rt = "ptc (answer shape)"
+        elif rt.startswith("ptc (CQ failed"):
+            rt = "ptc (CQ failed)"
+        elif rt.startswith("cq (answer shape"):
+            rt = "cq (shape checked, kept)"
+        out.append(rt)
+    return out
 
 
 # ------------------------------------------------------------------------------ references + checks
@@ -244,10 +266,15 @@ async def run_mas(settings: Settings, tk, llm: LLMClient, req: Request) -> dict:
     from .baselines import token_stats
 
     notes = [n for st in res.steps for n in (st.get("notes") or [])]
-    return {"answer": _strip_cites(res.answer_markdown), "intent": res.intent,
+    # the KG step that answers the user's question (the planner gives it the question); the others are context
+    answering = {st.get("id") for st in (res.plan or {}).get("steps", []) if (st.get("params") or {}).get("question")}
+    kg_ev = [{"source": e.get("source"), "rows": (e.get("data") or [])[:200],
+              "answers": (e.get("step_id") or e.get("step")) in answering} for e in res.evidence
+             if e.get("kind") == "kg" and isinstance(e.get("data"), list)]
+    return {"kg_evidence": kg_ev,"answer": _strip_cites(res.answer_markdown), "intent": res.intent,
             "confidence": getattr(res, "confidence", None), "rewrites": getattr(res, "rewrites", 0),
             "n_steps": len(res.steps), "failed_steps": sum(1 for st in res.steps if not st.get("ok")),
-            "relaxations": iors_rounds(notes),
+            "relaxations": iors_rounds(notes), "t2s_routes": t2s_routes(notes),
             "cited_hazards": sorted({rule_type[c] for c in cited if rule_type.get(c)}),
             "derived_hazards": sorted({t for t in rule_type.values() if t}),
             "grounded_rate": (len(grounded) / len(claims)) if claims else None,
@@ -376,9 +403,10 @@ async def run_parta(settings: Settings, systems: list[str], items: list[dict], l
     br = FfontoBridge(settings)
     if not (br.configured and br.available()):
         raise RuntimeError("Part A needs FFONTO_V2_PATH and GraphDB with your ffonto-v2 data")
-    qa = br.qa
     import importlib
 
+    cqs = br.qa["cqs"]                                   # the bridge exposes the ffonto-v2 modules as a dict
+    pipeline = importlib.import_module("qa.pipeline")
     ev = importlib.import_module("qa.evaluate")
     lookup, dates = ev._record_lookup(), ev._weather_dates()
     chosen = []
@@ -405,7 +433,7 @@ async def run_parta(settings: Settings, systems: list[str], items: list[dict], l
             t0 = time.perf_counter()
             try:
                 if system == "ffonto":
-                    res = qa.pipeline.answer(e["question"], record=rec["iri"] if rec else None,
+                    res = pipeline.answer(e["question"], record=rec["iri"] if rec else None,
                                              record_desc=rec["label"] if rec else (f"weather record of {day}" if day else None),
                                              exclude_self=True, default_date=day)
                     extra = {}
@@ -419,7 +447,11 @@ async def run_parta(settings: Settings, systems: list[str], items: list[dict], l
                         out = await plain_rag(q, InProcessBus(tk), llm, record=rec["iri"] if rec else None)
                     else:
                         out = await run_mas(s_set, tk, llm, Request(q, record=rec["iri"] if rec else None))
-                    kg_rows = []
+                    # rows of the KG step that answers the question (the NL-to-SPARQL output): scored against
+                    # the gold CQ's rows for the same record -> result_P/R/F1 comparable with t2s-ablation
+                    kg_rows = [{k: v for k, v in r_.items() if not str(k).startswith("_n_")}
+                               for e_ in out.get("kg_evidence") or [] if e_.get("answers")
+                               for r_ in e_.get("rows") or [] if isinstance(r_, dict)]
                     res = {"answer": out["answer"], "route": ("rag" if out.get("intent") == "explanation" else "kg")
                            if out.get("intent") else None,
                            "cq": next((c for a, c in (out.get("trace") or {}).get("plan_steps", []) if a == "kg" and c), None),
@@ -428,13 +460,14 @@ async def run_parta(settings: Settings, systems: list[str], items: list[dict], l
                     extra = {k: out.get(k) for k in ("grounded_rate", "tool_calls", "llm_calls", "tokens", "prompt_tokens",
                                                      "completion_tokens", "tokens_by_slot", "max_prompt_by_slot",
                                                      "confidence", "rewrites",
-                                                     "n_steps", "failed_steps", "relaxations", "intent")}
+                                                     "n_steps", "failed_steps", "relaxations", "intent",
+                                                     "t2s_routes")}
                     extra["latency_s"] = out.get("latency_s")
                     extra["trace"] = out.get("trace")
                 gold_rows = None
-                if e["route"] == "kg" and e["cq"] in qa.cqs.REGISTRY:
+                if e["route"] == "kg" and e["cq"] in cqs.REGISTRY:
                     try:
-                        gold_rows = qa.cqs.run_cq(e["cq"], record=rec["iri"] if rec else None, date=day)["rows"]
+                        gold_rows = cqs.run_cq(e["cq"], record=rec["iri"] if rec else None, date=day)["rows"]
                     except Exception:  # noqa: BLE001
                         gold_rows = None
                 row = ev.score_answer(e, res, gold_rows, use_judge, False)
@@ -452,6 +485,155 @@ async def run_parta(settings: Settings, systems: list[str], items: list[dict], l
     return rows
 
 
+# ------------------------------------------------------------------------------ out-of-catalogue (Part O)
+OOC_SYSTEMS = {"mas", "mas-t2s_template", "mas-t2s_legacy", "single_agent", "llm_only"}
+_NUM = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def _is_id(v: str) -> bool:
+    return bool(re.match(r"^(https?://|urn:|_:)", v)) or bool(re.match(r"^[A-Za-z][\w-]*:[A-Za-z_][\w-]*$", v))
+
+
+def gold_values(rows: list[dict] | None) -> list[str]:
+    """The values a correct answer has to state: non-empty, non-identifier cells (distinct, at most 30)."""
+    out = []
+    for r in rows or []:
+        for k, v in r.items():
+            v = str(v).strip()
+            if v and not str(k).startswith("_n_") and not _is_id(v):
+                out.append(v)
+    return list(dict.fromkeys(out))[:30]
+
+
+_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                       "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+_DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})(?:[T ][\d:.+Z-]*)?", re.I)
+_TIME = re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?\b")
+
+
+def value_recall(gold: list[str], answer: str) -> float | None:
+    """Share of the gold values the answer states, no LLM. Numbers within 1 % (also written as words: "one
+    hazard" states 1); dates by their day (2012-09-01T00:00:00 = 2012-09-01); text case-insensitive. Digits
+    inside dates and clock times of the answer ("detected 2026-10-23 04:21") are not counted as numbers."""
+    if not gold:
+        return None
+    a = (answer or "").lower()
+    days = set(_DATE.findall(a))
+    plain = _TIME.sub(" ", _DATE.sub(" ", a))
+    nums = [float(x) for x in _NUM.findall(plain.replace(",", ""))]
+    nums += [float(_WORDS[w]) for w in re.findall(r"[a-z]+", plain) if w in _WORDS]
+    words = " " + re.sub(r"[^a-z0-9]+", " ", a) + " "
+    hit = 0
+    for g in gold:
+        d = _DATE.fullmatch(g.strip().lower())
+        if d:
+            hit += d.group(1) in days
+            continue
+        try:
+            x = float(g)
+            hit += any(abs(n - x) <= max(0.01 * abs(x), 0.05) for n in nums)
+        except ValueError:
+            hit += (" " + re.sub(r"[^a-z0-9]+", " ", g.lower()).strip() + " ") in words
+    return hit / len(gold)
+
+
+def ooc_reference(gold_rows: list[dict] | None) -> str:
+    from ..agents.workers import rows_text
+
+    if not gold_values(gold_rows):
+        return "Nothing: the knowledge graph has no data that answers this question."
+    return "The knowledge graph answer (all of these values):\n" + rows_text(gold_rows, limit=20)
+
+
+async def run_ooc(settings: Settings, systems: list[str], items: list[dict], llm: LLMClient, use_judge: bool = True,
+                  log=print, monitor=None) -> list[dict]:
+    """Out-of-catalogue questions through the whole system: what does the NL-to-SPARQL pipeline change for the
+    user? Per answer: kg_F1 (the KG agent's evidence rows vs the gold query, result-set F1 as in t2s-ablation),
+    value_recall (gold values stated in the answer text, no LLM) and the judge grade against the gold rows."""
+    import importlib
+
+    from ..kg.ffonto_bridge import FfontoBridge
+    from ..tools.bus import InProcessBus
+    from ..tools.toolkit import Toolkit
+    from .baselines import llm_only, single_agent
+    from .ooc import display_select
+
+    br = FfontoBridge(settings)
+    if not (br.configured and br.available()):
+        raise RuntimeError("Part O needs FFONTO_V2_PATH and GraphDB with your ffonto-v2 data")
+    M = importlib.import_module("qa.metrics")
+    items = [it for it in items if it.get("gold_sparql")]
+    if not items:
+        raise RuntimeError("no item has a gold_sparql: pass the out-of-catalogue file with --dataset")
+    gold = {}
+    for it in items:
+        res = display_select(br.qa["config"], br.qa.get("kg"), it["gold_sparql"], timeout=30)
+        gold[it["id"]] = res["rows"] if res.get("ok") else None
+    items = [it for it in items if gold[it["id"]] is not None]
+    log(f"Part O: {len(items)} out-of-catalogue questions with a runnable gold query")
+    tk = Toolkit(settings, llm=llm)
+    rows = []
+    for system in systems:
+        s_set = settings_for(settings, system)
+        if monitor:
+            monitor.mark(system, "start")
+        for i, it in enumerate(items, 1):
+            day, rec = it.get("date"), it.get("record")
+            q = it["question"] + (f" (weather record of {day})" if day and not rec else "")
+            t0 = time.perf_counter()
+            try:
+                if system == "single_agent":
+                    out = await single_agent(q, InProcessBus(tk), llm, tk.catalog.menu(),
+                                             f"selected record {rec}" if rec else "")
+                elif system == "llm_only":
+                    out = await llm_only(q, llm)
+                else:
+                    out = await run_mas(s_set, tk, llm, Request(q, record=rec))
+                err = None
+            except Exception as e:  # noqa: BLE001
+                out, err = {"answer": "", "issues": [], "trace": {}}, f"{e.__class__.__name__}: {e}"[:300]
+            g = gold[it["id"]]
+            ev = out.get("kg_evidence")
+
+            def rows_of(evs):
+                return [{k: v for k, v in r.items() if not str(k).startswith("_n_")}
+                        for e in evs for r in e.get("rows") or [] if isinstance(r, dict)]
+
+            # kg_P/R/F1: the rows of the step that answers the question (the NL-to-SPARQL output, as in
+            # t2s-ablation); kg_F1_all: every KG row in the evidence, context CQs included (diluted by design)
+            p_ = r_ = f1 = f1_all = None
+            if ev is not None:                                                # MAS systems only
+                p_, r_, f1 = M.result_set_prf(rows_of([e for e in ev if e.get("answers")]), g)[:3]
+                f1_all = M.result_set_prf(rows_of(ev), g)[2]
+            gv = gold_values(g)
+            row = {"id": it["id"], "system": system, "family": it.get("family"), "unseen": it.get("unseen"),
+                   "question": it["question"], "reference": ooc_reference(g), "error": err,
+                   "kg_P": p_, "kg_R": r_, "kg_F1": f1, "kg_exact": (f1 == 1.0) if f1 is not None else None,
+                   "kg_F1_all": f1_all,
+                   "value_recall": value_recall(gv, out.get("answer", "")), "gold_values": gv[:10],
+                   **{k: v for k, v in out.items() if k != "kg_evidence"}}
+            row["latency_s"] = row.get("latency_s") or round(time.perf_counter() - t0, 2)
+            if use_judge and (out.get("answer") or "").strip():
+                try:
+                    j = await llm.chat_json("judge", JUDGE_SYSTEM, JUDGE_A_USER.format(
+                        q=it["question"], ref=row["reference"], ans=out["answer"]))
+                    gr = str(j.get("grade", "")).lower()
+                    row["judge_grade"], row["judge_why"] = (gr if gr in GRADE else "error"), str(j.get("why", ""))[:200]
+                except Exception as e:  # noqa: BLE001
+                    row["judge_grade"], row["judge_why"] = "error", e.__class__.__name__
+            elif use_judge:
+                row["judge_grade"], row["judge_why"] = "no_answer", "empty answer"
+            row["judge_score"] = GRADE.get(row.get("judge_grade")) if use_judge else None
+            row["correct"] = (row.get("judge_grade") == "correct") if use_judge else \
+                ((row["value_recall"] or 0) >= 0.5)
+            rows.append(row)
+            if i % 10 == 0:
+                log(f"  {system}: {i}/{len(items)}")
+        if monitor:
+            monitor.mark(system, "end", len(items))
+    return rows
+
+
 # ------------------------------------------------------------------------------ summary
 def _ci(vals) -> str:
     v = [float(x) for x in vals if x is not None]
@@ -466,11 +648,12 @@ def summarize(rows: list[dict], systems: list[str], part: str, use_judge: bool) 
     for r in rows:
         by[r["system"]].append(r)
     metrics = (["correct", "rule_check", "hazard_recall", "cited_hazard_recall", "grounded_rate", "intent_correct"]
-               if part == "B" else ["correct", "judge_score", "faith_score", "token_F1", "yes_no", "route_ok", "cq_ok",
-                                    "grounded_rate"])
+               if part == "B" else ["correct", "judge_score", "kg_P", "kg_R", "kg_F1", "kg_exact", "kg_F1_all", "value_recall"]
+               if part == "O" else ["correct", "judge_score", "result_P", "result_R", "result_F1", "token_F1", "yes_no",
+                                    "route_ok", "cq_ok"])
     lines = [f"# End-to-end evaluation, Part {part}", "",
              f"{len({r['id'] for r in rows})} questions × {len(systems)} systems · "
-             f"'correct' = {'LLM judge grade correct' if use_judge else 'rule check passed'}", "",
+             f"'correct' = {'LLM judge grade correct' if use_judge else ('gold values stated >= 0.5' if part == 'O' else 'rule check passed')}", "",
              "| system | " + " | ".join(metrics) + " | p50 s | tool calls | LLM calls | tokens | errors |",
              "|" + "---|" * (len(metrics) + 6)]
     summary: dict = {"systems": {}}
@@ -513,6 +696,52 @@ def summarize(rows: list[dict], systems: list[str], part: str, use_judge: bool) 
             for s, c in att.items():
                 if c:
                     lines.append(f"- {s}: " + ", ".join(f"{k} {v}" for k, v in c.most_common()))
+    if part == "A":
+        lines += ["", "## KG result vs the gold CQ's rows for the same record (what the NL-to-SPARQL step returned)",
+                  "", "The judge compares the answer with the dataset's written reference, which often states facts "
+                  "seen in the image that the knowledge graph does not hold; result_F1 compares the KG rows with "
+                  "the gold CQ's rows (as in t2s-ablation, an empty gold = 'nothing' is right when nothing is "
+                  "returned).", "",
+                  "| system | gold has rows: n | result_F1 | gold empty: n | correct 'nothing' |", "|---|---|---|---|---|"]
+        for s in systems:
+            ans = [r for r in by[s] if (r.get("gold_n_rows") or 0) > 0]
+            emp = [r for r in by[s] if r.get("gold_n_rows") == 0]
+            f = [r.get("result_F1") or 0.0 for r in ans]
+            e_ = [1.0 if not (r.get("n_rows") or 0) else 0.0 for r in emp]
+            lines.append(f"| {s} | {len(ans)} | {sum(f) / len(f):.3f} | {len(emp)} | "
+                         f"{(sum(e_) / len(e_)) if e_ else 0:.1%} |" if ans else f"| {s} | 0 | - | {len(emp)} | - |")
+    if part == "O":
+        lines += ["", "## Design vs unseen question families ('correct' and KG evidence F1)", "",
+                  "| system | design: correct | design: kg_F1 | unseen: correct | unseen: kg_F1 |", "|---|---|---|---|---|"]
+        for s in systems:
+            cells = []
+            for flag in (False, True):
+                sub = [r for r in by[s] if bool(r.get("unseen")) == flag]
+                c = [float(bool(r.get("correct"))) for r in sub]
+                f = [r["kg_F1"] for r in sub if r.get("kg_F1") is not None]
+                cells += [f"{sum(c) / len(c):.2f} (n={len(c)})" if c else "-",
+                          f"{sum(f) / len(f):.2f}" if f else "-"]
+            lines.append(f"| {s} | " + " | ".join(cells) + " |")
+    if part in ("A", "O"):
+        lines += ["", "## Intent the planner chose (a KG question routed to the live pipeline gets no CQ choice)", "",
+                  "| system | intent | questions | correct |", "|---|---|---|---|"]
+        for s in systems:
+            c = defaultdict(list)
+            for r in by[s]:
+                c[r.get("intent") or "?"].append(bool(r.get("correct")))
+            for k, v in sorted(c.items(), key=lambda x: -len(x[1])):
+                lines.append(f"| {s} | {k} | {len(v)} | {sum(v) / len(v):.2f} |")
+    routed = [r for r in rows if r.get("t2s_routes")]
+    if routed:
+        lines += ["", "## NL-to-SPARQL route inside the system (KG steps; a question can have several)", "",
+                  "| system | route | questions | correct |", "|---|---|---|---|"]
+        for s in systems:
+            c = defaultdict(list)
+            for r in by[s]:
+                for rt in dict.fromkeys(r.get("t2s_routes") or []):
+                    c[rt].append(bool(r.get("correct")))
+            for rt, v in sorted(c.items(), key=lambda x: -len(x[1])):
+                lines.append(f"| {s} | {rt} | {len(v)} | {sum(v) / len(v):.2f} |")
     errs = Counter()
     for r in rows:
         for st in (r.get("trace") or {}).get("steps", []):
@@ -659,13 +888,22 @@ def main_e2e(settings: Settings, part: str, systems: list[str], dataset: str | N
         why = preflight(llm, sl)
         if why:
             raise SystemExit(f"{sl} model {_slot_model(llm, sl)} not usable: {why}")
+    from ..kg.t2s_router import pipeline as t2s_pipeline
+
+    if any(t2s_pipeline(settings_for(settings, s)) == "hybrid2-trust" for s in systems if s.startswith("mas")):
+        why = embed_preflight(settings)                  # PtC linking v2 needs the embedding model
+        if why:
+            raise SystemExit(why)
     if use_judge and judge_name == answer_model:
         print(f"WARNING: the judge ({judge_name}) is the model under test; it may favour its own answers. "
               f"Use --judge-model with a different model family.")
     known = {"mas", "single_agent", "llm_only", "plain_rag", "ffonto"}
+    if part == "O" and set(systems) - OOC_SYSTEMS:
+        raise SystemExit(f"Part O systems: {', '.join(sorted(OOC_SYSTEMS))}")
     for s in systems:
-        if s.startswith("mas-") and s.split("-", 1)[1] not in ABLATIONS:
-            raise SystemExit(f"unknown system {s}; ablations: {', '.join('mas-' + a for a in ABLATIONS)}")
+        if s.startswith("mas-") and s.split("-", 1)[1] not in {**ABLATIONS, **T2S_SYSTEMS}:
+            raise SystemExit(f"unknown system {s}; variants: "
+                             f"{', '.join('mas-' + a for a in [*ABLATIONS, *T2S_SYSTEMS])}")
         if not s.startswith("mas-") and s not in known:
             raise SystemExit(f"unknown system {s}; choose from {', '.join(sorted(known))} or mas-<ablation>")
     from .harness import apply_planner_options
@@ -686,6 +924,18 @@ def main_e2e(settings: Settings, part: str, systems: list[str], dataset: str | N
             items = load_items(ds, split, limit, qtypes=qtypes)
             rows = asyncio.run(run_partb(settings, systems, items, scs, llm, use_judge, store_kind=store_kind,
                                          repository=repository, monitor=mon))
+        elif part == "O":
+            if not dataset:
+                raise SystemExit("Part O needs --dataset <out-of-catalogue file> (from wfmas ooc-import)")
+            ds = Path(dataset)
+            if ds.suffix.lower() == ".csv":
+                raise SystemExit(f"{ds} is the review sheet. Part O needs the .jsonl that `wfmas ooc-import` wrote "
+                                 f"from it (the same file the final t2s-ablation run used).")
+            items = load_items(ds, "all", None)
+            if limit:
+                random.Random(3).shuffle(items)
+                items = items[:limit]
+            rows = asyncio.run(run_ooc(settings, systems, items, llm, use_judge, monitor=mon))
         else:
             ds = Path(dataset) if dataset else settings.root / "eval" / "datasets" / "golden_partA.jsonl"
             items = load_items(ds, split, None)
@@ -705,11 +955,38 @@ def main_e2e(settings: Settings, part: str, systems: list[str], dataset: str | N
         "part": part, "systems": systems, "dataset": str(ds), "split": split, "limit": limit,
         "qtypes": qtypes, "answer_model": answer_model, "judge_model": judge_name, "example_pool": example_pool,
         "k": settings.get("ffonto_v2.n_examples", 8), "context_window": settings.get("llm.context_window", 8192),
-        "t2s_engine": settings.get("t2s.engine", "compact"), "started": started.isoformat(timespec="seconds"),
+        "t2s_engine": settings.get("t2s.engine", "compact"),
+        "t2s_pipeline": {s: _pipeline_name(settings, s) for s in systems if s.startswith("mas")}, "started": started.isoformat(timespec="seconds"),
         "finished": datetime.now().isoformat(timespec="seconds"),
         "throughput": {s: v.get("questions_per_hour") for s, v in res["per_system"].items()}}, indent=2),
         encoding="utf-8")
     return out
+
+
+def _pipeline_name(settings: Settings, system: str) -> str:
+    from ..kg.t2s_router import pipeline as t2s_pipeline
+
+    p = t2s_pipeline(settings_for(settings, system))
+    return f"legacy ({settings.get('t2s.engine', 'compact')})" if p == "legacy" else p
+
+
+def embed_preflight(settings: Settings) -> str | None:
+    """None if the embedding model for PtC concept linking answers; else what to do."""
+    import requests
+
+    base = ((settings.models.get("providers") or {}).get("ollama") or {}).get("base_url") or "http://localhost:11434"
+    base = base.rstrip("/").removesuffix("/v1")          # models.yaml gives the OpenAI-style .../v1 URL
+    model = str(settings.get("ptc.embed_model", "bge-m3"))
+    try:
+        r = requests.post(f"{base}/api/embed", json={"model": model, "input": ["fire"]}, timeout=120)
+        r.raise_for_status()
+        if r.json().get("embeddings"):
+            return None
+        why = "no embeddings returned"
+    except Exception as e:  # noqa: BLE001
+        why = f"{e.__class__.__name__}: {str(e)[:150]}"
+    return (f"PtC concept linking needs the embedding model {model} at {base} ({why}).\n"
+            f"Run `ollama pull {model}`, or set ptc.embed_model in config/settings.yaml.")
 
 
 # ------------------------------------------------------------------------------ grading afterwards
@@ -763,7 +1040,7 @@ def grade_run(settings: Settings, run: Path, judge_model: str, dataset: Path | N
                     g, w = "error", e.__class__.__name__
             r["judge_grade"], r["judge_why"], r["judge_model"] = g, w, judge_model
             r["correct"] = g == "correct"
-            if part == "A":
+            if part in ("A", "O"):
                 r["judge_score"] = GRADE.get(g)
             elif r["system"].startswith("mas"):
                 r.pop("attribution", None)

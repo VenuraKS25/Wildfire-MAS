@@ -1,0 +1,857 @@
+{
+  "_demo": true,
+  "question": "Which hazards are there near Wilpattu National Park and what should crews do?",
+  "answer_markdown": "## Answer\n**Yes \u2014 two hazards apply near Wilpattu National Park:** a likely vegetation fire 2.7 km away, and that fire appears to be spreading. [R09-1, R10-1]\n\n## Situation\nSatellites recorded 12 heat detections within 25 km over the last two days; 7 are likely vegetation fires and 5 are low-confidence or static sources. [LIVE1] Today's fire danger class is High (FWI 29.6) and has risen over the last five days. [LIVE2] The park is dry monsoon forest. [KG2]\n\n## Hazards and actions\nDispatch a ground patrol to verify the nearest detection and alert park rangers and nearby villages. [R09-1, D1] Request aerial or drone reconnaissance because fire radiative power doubled between passes. [R10-1] The danger class is not raised by the nearby fire (R11 did not fire). [KG1]\n\n## Data gaps\nSatellite detections are 3 to 12 hours old; conditions on the ground may have changed. [LIVE1]",
+  "sections": [
+    {
+      "title": "Answer",
+      "sentences": [
+        {
+          "text": "**Yes \u2014 two hazards apply near Wilpattu National Park:** a likely vegetation fire 2.7 km away, and that fire appears to be spreading.",
+          "cites": [
+            "R09-1",
+            "R10-1"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Situation",
+      "sentences": [
+        {
+          "text": "Satellites recorded 12 heat detections within 25 km over the last two days; 7 are likely vegetation fires and 5 are low-confidence or static sources.",
+          "cites": [
+            "LIVE1"
+          ]
+        },
+        {
+          "text": "Today's fire danger class is High (FWI 29.6) and has risen over the last five days.",
+          "cites": [
+            "LIVE2"
+          ]
+        },
+        {
+          "text": "The park is dry monsoon forest.",
+          "cites": [
+            "KG2"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hazards and actions",
+      "sentences": [
+        {
+          "text": "Dispatch a ground patrol to verify the nearest detection and alert park rangers and nearby villages.",
+          "cites": [
+            "R09-1",
+            "D1"
+          ]
+        },
+        {
+          "text": "Request aerial or drone reconnaissance because fire radiative power doubled between passes.",
+          "cites": [
+            "R10-1"
+          ]
+        },
+        {
+          "text": "The danger class is not raised by the nearby fire (R11 did not fire).",
+          "cites": [
+            "KG1"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Data gaps",
+      "sentences": [
+        {
+          "text": "Satellite detections are 3 to 12 hours old; conditions on the ground may have changed.",
+          "cites": [
+            "LIVE1"
+          ]
+        }
+      ]
+    }
+  ],
+  "intent": "hazard_advice",
+  "urgency": "high",
+  "classification": {},
+  "plan": {
+    "intent": "hazard_advice",
+    "urgency": "high",
+    "steps": [
+      {
+        "id": "s1",
+        "agent": "resolve",
+        "task": "Resolve 'Wilpattu National Park' to coordinates and FFOnto site",
+        "params": {},
+        "after": [],
+        "optional": false
+      },
+      {
+        "id": "s2",
+        "agent": "live_data",
+        "task": "Fetch FIRMS hotspots around the site",
+        "params": {
+          "kind": "hotspots"
+        },
+        "after": [
+          "s1"
+        ],
+        "optional": false
+      },
+      {
+        "id": "s3",
+        "agent": "live_data",
+        "task": "Compute today's FWI and 7-day trend",
+        "params": {
+          "kind": "fwi"
+        },
+        "after": [
+          "s1"
+        ],
+        "optional": false
+      },
+      {
+        "id": "s5",
+        "agent": "kg",
+        "task": "CQ14: land cover and protection status of the site",
+        "params": {},
+        "after": [
+          "s1"
+        ],
+        "optional": true
+      },
+      {
+        "id": "s6",
+        "agent": "rag",
+        "task": "Find response guidance for detected hazards",
+        "params": {},
+        "after": [
+          "s1"
+        ],
+        "optional": true
+      },
+      {
+        "id": "s4",
+        "agent": "risk",
+        "task": "Run rules R09-R12 over the live graph",
+        "params": {},
+        "after": [
+          "s2",
+          "s3"
+        ],
+        "optional": false
+      }
+    ],
+    "synthesis": ""
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "agent": "resolve",
+      "ok": true,
+      "error": null,
+      "notes": [
+        "geocoded via Open-Meteo"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "s2",
+      "agent": "live_data",
+      "ok": true,
+      "error": null,
+      "notes": [
+        "IORS rounds: 10 km/2 d: 0 likely wildfire(s) of 1; 25 km/2 d: 7 likely wildfire(s) of 12"
+      ],
+      "evidence": [
+        "LIVE1"
+      ]
+    },
+    {
+      "id": "s3",
+      "agent": "live_data",
+      "ok": true,
+      "error": null,
+      "notes": [],
+      "evidence": [
+        "LIVE2"
+      ]
+    },
+    {
+      "id": "s5",
+      "agent": "kg",
+      "ok": true,
+      "error": null,
+      "notes": [
+        "template CQ14"
+      ],
+      "evidence": [
+        "KG2"
+      ]
+    },
+    {
+      "id": "s6",
+      "agent": "rag",
+      "ok": true,
+      "error": null,
+      "notes": [],
+      "evidence": [
+        "D1"
+      ]
+    },
+    {
+      "id": "s4",
+      "agent": "risk",
+      "ok": true,
+      "error": null,
+      "notes": [
+        "rules derived {'R09': 1, 'R10': 1}; 2 relevant to this request"
+      ],
+      "evidence": [
+        "R09-1",
+        "R10-1",
+        "KG1"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "LIVE1",
+      "kind": "live",
+      "source": "NASA FIRMS, fetched 2026-10-24T05:10Z",
+      "step": "s2",
+      "summary": "NASA FIRMS (VIIRS_SNPP_NRT) within 25 km of Wilpattu National Park over the last 2 day(s): 12 thermal detection(s), 7 classified as likely vegetation fire.",
+      "query": null,
+      "safety_critical": false,
+      "data": {
+        "total": 12,
+        "likely_wildfire": 7,
+        "by_category": {
+          "likely_vegetation_fire": 7,
+          "low_confidence": 2,
+          "persistent_static_source": 2,
+          "static_land_source": 1
+        },
+        "sources": [
+          "VIIRS_SNPP_NRT"
+        ],
+        "fetched_at": "2026-10-24T05:10:00Z",
+        "days": 2,
+        "hotspots": [
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.3708,
+            "longitude": 80.01432,
+            "acq_datetime": "2026-10-23T07:40:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "h",
+            "confidence_score": 0.8,
+            "frp": 17.8,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "likely_vegetation_fire",
+            "wildfire_evidence": true,
+            "reasons": [
+              "nominal/high confidence, not near a known static source, not persistent"
+            ],
+            "enrichment": {
+              "summary": "paddy / chena cultivation"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.47723,
+            "longitude": 80.00397,
+            "acq_datetime": "2026-10-24T08:41:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "h",
+            "confidence_score": 0.8,
+            "frp": 24.4,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "likely_vegetation_fire",
+            "wildfire_evidence": true,
+            "reasons": [
+              "nominal/high confidence, not near a known static source, not persistent"
+            ],
+            "enrichment": {
+              "summary": "dry monsoon forest, inside Wilpattu NP"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.45093,
+            "longitude": 80.0798,
+            "acq_datetime": "2026-10-23T09:42:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "n",
+            "confidence_score": 0.8,
+            "frp": 21.0,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "likely_vegetation_fire",
+            "wildfire_evidence": true,
+            "reasons": [
+              "nominal/high confidence, not near a known static source, not persistent"
+            ],
+            "enrichment": {
+              "summary": "paddy / chena cultivation"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.3532,
+            "longitude": 79.97575,
+            "acq_datetime": "2026-10-24T07:43:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "h",
+            "confidence_score": 0.8,
+            "frp": 36.7,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "likely_vegetation_fire",
+            "wildfire_evidence": true,
+            "reasons": [
+              "nominal/high confidence, not near a known static source, not persistent"
+            ],
+            "enrichment": {
+              "summary": "paddy / chena cultivation"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.37298,
+            "longitude": 79.9276,
+            "acq_datetime": "2026-10-23T08:44:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "n",
+            "confidence_score": 0.8,
+            "frp": 31.8,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "likely_vegetation_fire",
+            "wildfire_evidence": true,
+            "reasons": [
+              "nominal/high confidence, not near a known static source, not persistent"
+            ],
+            "enrichment": {
+              "summary": "dry monsoon forest, inside Wilpattu NP"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.47009,
+            "longitude": 80.07335,
+            "acq_datetime": "2026-10-24T09:45:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "n",
+            "confidence_score": 0.8,
+            "frp": 23.3,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "likely_vegetation_fire",
+            "wildfire_evidence": true,
+            "reasons": [
+              "nominal/high confidence, not near a known static source, not persistent"
+            ],
+            "enrichment": {
+              "summary": "scrubland, 2 km outside the park boundary"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.39904,
+            "longitude": 80.00996,
+            "acq_datetime": "2026-10-23T07:40:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "n",
+            "confidence_score": 0.8,
+            "frp": 20.3,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "likely_vegetation_fire",
+            "wildfire_evidence": true,
+            "reasons": [
+              "nominal/high confidence, not near a known static source, not persistent"
+            ],
+            "enrichment": {
+              "summary": "paddy / chena cultivation"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.57552,
+            "longitude": 80.05364,
+            "acq_datetime": "2026-10-24T08:41:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "l",
+            "confidence_score": 0.3,
+            "frp": 4.3,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "low_confidence",
+            "wildfire_evidence": false,
+            "reasons": [
+              "VIIRS confidence 'l'"
+            ],
+            "enrichment": {
+              "summary": "paddy / chena cultivation"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.57326,
+            "longitude": 80.04861,
+            "acq_datetime": "2026-10-23T09:42:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "l",
+            "confidence_score": 0.3,
+            "frp": 37.8,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "low_confidence",
+            "wildfire_evidence": false,
+            "reasons": [
+              "VIIRS confidence 'l'"
+            ],
+            "enrichment": {
+              "summary": "dry monsoon forest, inside Wilpattu NP"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.39169,
+            "longitude": 80.21172,
+            "acq_datetime": "2026-10-24T07:43:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "n",
+            "confidence_score": 0.8,
+            "frp": 20.1,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "persistent_static_source",
+            "wildfire_evidence": false,
+            "reasons": [
+              "detected on 6 of the last 7 days in the same 375 m cell"
+            ],
+            "enrichment": {
+              "summary": "dry monsoon forest, inside Wilpattu NP"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.46949,
+            "longitude": 79.96763,
+            "acq_datetime": "2026-10-23T08:44:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "h",
+            "confidence_score": 0.8,
+            "frp": 5.2,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "persistent_static_source",
+            "wildfire_evidence": false,
+            "reasons": [
+              "detected on 6 of the last 7 days in the same 375 m cell"
+            ],
+            "enrichment": {
+              "summary": "scrubland, 2 km outside the park boundary"
+            }
+          },
+          {
+            "source": "VIIRS_SNPP_NRT",
+            "latitude": 8.58446,
+            "longitude": 80.01661,
+            "acq_datetime": "2026-10-24T09:45:00+00:00",
+            "satellite": "N",
+            "instrument": "VIIRS",
+            "confidence_raw": "n",
+            "confidence_score": 0.8,
+            "frp": 9.1,
+            "brightness": 330.0,
+            "brightness_2": 295.0,
+            "daynight": "D",
+            "category": "static_land_source",
+            "wildfire_evidence": false,
+            "reasons": [
+              "within 1.0 km of a known industrial site"
+            ],
+            "enrichment": {
+              "summary": "dry monsoon forest, inside Wilpattu NP"
+            }
+          }
+        ],
+        "_radius_km": 25.0,
+        "_days": 2,
+        "truncated": 0
+      }
+    },
+    {
+      "id": "LIVE2",
+      "kind": "live",
+      "source": "open-meteo hourly; FWI computed locally (Van Wagner 1987)",
+      "step": "s3",
+      "query": null,
+      "safety_critical": false,
+      "summary": "Fire Weather Index at Wilpattu National Park on 2026-10-24: FWI 29.6; today's fire danger class (from the FWI) is High. FWI over the last days is rising (slope +2.5 per day).",
+      "data": {
+        "lat": 8.4611,
+        "lon": 80.0503,
+        "today": {
+          "date": "2026-10-24",
+          "temp": 32.8,
+          "rh": 46,
+          "wind": 20,
+          "rain": 0.0,
+          "ffmc": 89.6,
+          "dmc": 34,
+          "dc": 246,
+          "isi": 9.0,
+          "bui": 47,
+          "fwi": 29.6,
+          "dsr": 10.93
+        },
+        "danger": "High",
+        "trend": [
+          {
+            "date": "2026-10-18",
+            "temp": 31.0,
+            "rh": 58,
+            "wind": 14,
+            "rain": 0.0,
+            "ffmc": 86.0,
+            "dmc": 22,
+            "dc": 210,
+            "isi": 6.0,
+            "bui": 35,
+            "fwi": 14.2,
+            "dsr": 2.98
+          },
+          {
+            "date": "2026-10-19",
+            "temp": 31.3,
+            "rh": 56,
+            "wind": 15,
+            "rain": 0.0,
+            "ffmc": 86.6,
+            "dmc": 24,
+            "dc": 216,
+            "isi": 6.5,
+            "bui": 37,
+            "fwi": 16.8,
+            "dsr": 4.01
+          },
+          {
+            "date": "2026-10-20",
+            "temp": 31.6,
+            "rh": 54,
+            "wind": 16,
+            "rain": 0.0,
+            "ffmc": 87.2,
+            "dmc": 26,
+            "dc": 222,
+            "isi": 7.0,
+            "bui": 39,
+            "fwi": 18.1,
+            "dsr": 4.58
+          },
+          {
+            "date": "2026-10-21",
+            "temp": 31.9,
+            "rh": 52,
+            "wind": 17,
+            "rain": 0.0,
+            "ffmc": 87.8,
+            "dmc": 28,
+            "dc": 228,
+            "isi": 7.5,
+            "bui": 41,
+            "fwi": 21.7,
+            "dsr": 6.31
+          },
+          {
+            "date": "2026-10-22",
+            "temp": 32.2,
+            "rh": 50,
+            "wind": 18,
+            "rain": 0.0,
+            "ffmc": 88.4,
+            "dmc": 30,
+            "dc": 234,
+            "isi": 8.0,
+            "bui": 43,
+            "fwi": 24.9,
+            "dsr": 8.05
+          },
+          {
+            "date": "2026-10-23",
+            "temp": 32.5,
+            "rh": 48,
+            "wind": 19,
+            "rain": 0.0,
+            "ffmc": 89.0,
+            "dmc": 32,
+            "dc": 240,
+            "isi": 8.5,
+            "bui": 45,
+            "fwi": 27.3,
+            "dsr": 9.47
+          },
+          {
+            "date": "2026-10-24",
+            "temp": 32.8,
+            "rh": 46,
+            "wind": 20,
+            "rain": 0.0,
+            "ffmc": 89.6,
+            "dmc": 34,
+            "dc": 246,
+            "isi": 9.0,
+            "bui": 47,
+            "fwi": 29.6,
+            "dsr": 10.93
+          }
+        ],
+        "spinup_days": 30,
+        "source": "open-meteo hourly; FWI computed locally (Van Wagner 1987)"
+      }
+    },
+    {
+      "id": "R09-1",
+      "kind": "rule",
+      "source": "rule R09 over the live graph",
+      "step": "s4",
+      "query": null,
+      "safety_critical": true,
+      "summary": "[R09] Nearby active fire: ...",
+      "data": {
+        "rule": "R09",
+        "type": "NearbyActiveFire",
+        "site": "ffonto:site_wilpattu",
+        "explanation": "a likely vegetation fire was detected 2.7 km from Wilpattu National Park (VIIRS, FRP 23.3 MW) within the last 24 hours",
+        "actions": [
+          "Dispatch a ground patrol to verify the detection",
+          "Alert park rangers and nearby villages",
+          "Prepare fire-break crews"
+        ]
+      }
+    },
+    {
+      "id": "R10-1",
+      "kind": "rule",
+      "source": "rule R10 over the live graph",
+      "step": "s4",
+      "query": null,
+      "safety_critical": true,
+      "summary": "[R10] Spreading fire: ...",
+      "data": {
+        "rule": "R10",
+        "type": "SpreadingFire",
+        "site": "ffonto:site_wilpattu",
+        "explanation": "fire radiative power grew from 10.6 MW to 23.3 MW between two satellite passes",
+        "actions": [
+          "Request an aerial or drone reconnaissance",
+          "Plan an evacuation route for staff"
+        ]
+      }
+    },
+    {
+      "id": "KG1",
+      "kind": "kg",
+      "source": "rules R09-R12",
+      "step": "s4",
+      "query": null,
+      "safety_critical": false,
+      "summary": "Rule check for Wilpattu National Park: rules R09-R12 were evaluated on the current live data. Rules that fired: R09, R10. Rules that did not fire, so these hazards are absent: R11: the fire danger class is not raised by a nearby fire.",
+      "data": {
+        "fired": [
+          "NearbyActiveFire",
+          "SpreadingFire"
+        ],
+        "not_fired": [
+          "R11"
+        ]
+      }
+    },
+    {
+      "id": "KG2",
+      "kind": "kg",
+      "source": "CQ14 (FFOnto)",
+      "step": "s5",
+      "safety_critical": false,
+      "summary": "Wilpattu National Park: protected area, dry monsoon forest, 1,317 km2.",
+      "query": "PREFIX ffonto: <http://purl.org/ffonto#>\nSELECT ?site ?cover ?area WHERE {\n  ?site a ffonto:ProtectedArea ;\n        ffonto:landCover ?cover ;\n        ffonto:areaKm2 ?area .\n}",
+      "data": [
+        {
+          "site": "ffonto:site_wilpattu",
+          "cover": "dry monsoon forest",
+          "area": 1317
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "kind": "doc",
+      "source": "DMC Sri Lanka forest fire guideline (2019), p. 12",
+      "step": "s6",
+      "query": null,
+      "safety_critical": false,
+      "summary": "Ground verification is required before suppression resources are committed to a satellite alert."
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "geo.resolve",
+      "args": {
+        "place": "Wilpattu National Park"
+      },
+      "latency_s": 0.41,
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "firms.get_hotspots",
+      "args": {
+        "lat": 8.4611,
+        "lon": 80.0503,
+        "radius_km": 10,
+        "days": 2
+      },
+      "latency_s": 1.9,
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "firms.get_hotspots",
+      "args": {
+        "lat": 8.4611,
+        "lon": 80.0503,
+        "radius_km": 25,
+        "days": 2
+      },
+      "latency_s": 0.2,
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "weather.fwi",
+      "args": {
+        "lat": 8.4611,
+        "lon": 80.0503
+      },
+      "latency_s": 1.4,
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "kg.cq",
+      "args": {
+        "cq": "CQ14"
+      },
+      "latency_s": 0.3,
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "rag.search",
+      "args": {
+        "query": "response guidance nearby fire"
+      },
+      "latency_s": 0.6,
+      "ok": true,
+      "error": null
+    },
+    {
+      "tool": "kg.run_rules",
+      "args": {},
+      "latency_s": 0.8,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "llm_calls": [
+    {
+      "slot": "planner",
+      "model": "qwen2.5:14b-8k",
+      "latency_s": 3.1,
+      "prompt_tokens": 1850,
+      "completion_tokens": 210,
+      "ok": true,
+      "error": null
+    },
+    {
+      "slot": "rag_grader",
+      "model": "qwen2.5:14b-8k",
+      "latency_s": 1.2,
+      "prompt_tokens": 900,
+      "completion_tokens": 40,
+      "ok": true,
+      "error": null
+    },
+    {
+      "slot": "synthesizer",
+      "model": "qwen2.5:14b-8k",
+      "latency_s": 9.8,
+      "prompt_tokens": 2950,
+      "completion_tokens": 420,
+      "ok": true,
+      "error": null
+    },
+    {
+      "slot": "verifier",
+      "model": "qwen2.5:14b-8k",
+      "latency_s": 2.4,
+      "prompt_tokens": 1100,
+      "completion_tokens": 60,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "issues": [],
+  "timings": {
+    "plan": 3.3,
+    "execute": 4.9,
+    "synthesize": 10.1,
+    "verify": 2.6,
+    "total": 21.4
+  },
+  "context": {
+    "lat": 8.4611,
+    "lon": 80.0503,
+    "label": "Wilpattu National Park",
+    "site": "ffonto:site_wilpattu",
+    "danger": "High",
+    "hotspot_radius_km": 25.0,
+    "hazard_types": [
+      "NearbyActiveFire",
+      "SpreadingFire"
+    ]
+  },
+  "confidence": 0.82,
+  "rewrites": 0
+}

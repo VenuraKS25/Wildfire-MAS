@@ -327,12 +327,91 @@ def cmd_delay_analysis(a) -> int:
     return 0
 
 
+def cmd_link_eval(a) -> int:
+    from .evaluation.link_eval import evaluate
+
+    s = get_settings()
+    evaluate(s, s.path(a.dataset), k=a.k, hints=a.hints, min_sim=a.min_sim)
+    return 0
+
+
+def cmd_plan_eval(a) -> int:
+    from .evaluation.plan_eval import evaluate
+
+    s = get_settings()
+    evaluate(s, s.path(a.run), s.path(a.dataset), a.config)
+    return 0
+
+
+def cmd_ooc_regold(a) -> int:
+    from .evaluation.ooc import regold_count_kind
+
+    s = get_settings()
+    regold_count_kind(s, s.path(a.dataset))
+    return 0
+
+
+def cmd_step_eval(a) -> int:
+    from .evaluation.step_eval import evaluate
+
+    s = get_settings()
+    evaluate(s, s.path(a.run), s.path(a.dataset), a.config, first_attempt=not a.final_plan)
+    return 0
+
+
+def cmd_t2s_metrics(a) -> int:
+    from .evaluation.t2s_metrics import evaluate
+
+    s = get_settings()
+    evaluate(s, [s.path(r) for r in a.runs], [s.path(d) for d in a.datasets], replay=not a.no_replay, k=a.k)
+    return 0
+
+
+def cmd_gpu_energy(a) -> int:
+    from .evaluation.gpu_energy import measure
+
+    s = get_settings()
+    cmd = a.command[1:] if a.command and a.command[0] == "--" else a.command
+    if not cmd:
+        raise SystemExit("give the command to measure after --, e.g. wfmas gpu-energy -- wfmas t2s-ablation ...")
+    return measure(cmd, s.root / s.get("paths.runs_dir", "runs"), interval=a.interval, idle_seconds=a.idle)
+
+
+def cmd_ooc_build(a) -> int:
+    from .evaluation.ooc import build
+
+    s = get_settings()
+    build(s, s.path(a.out) if a.out else None, a.per_family, a.seed, families=a.families,
+          exclude=s.path(a.exclude) if a.exclude else None)
+    return 0
+
+
+def cmd_ooc_import(a) -> int:
+    from .evaluation.ooc import import_sheet
+
+    s = get_settings()
+    import_sheet(s, s.path(a.sheet), s.path(a.out) if a.out else None)
+    return 0
+
+
 def cmd_t2s_ablation(a) -> int:
     from .evaluation.t2s_ablation import t2s_ablation
 
     s = get_settings()
     out = t2s_ablation(s, s.path(a.dataset), a.split, a.configs.split(",") if a.configs else None, a.model, a.limit,
-                       a.example_pool, a.k, a.hints, a.window, a.share, a.allow_small_window)
+                       a.example_pool, a.k, a.hints, a.window, a.share, a.allow_small_window, a.answerable_only,
+                       a.sample)
+    print((out / "summary.md").read_text())
+    print(f"results in {out}")
+    return 0
+
+
+def cmd_ptc_roundtrip(a) -> int:
+    """PtC stage 1: compile plans of the tested CQs and compare their rows with the original queries."""
+    from .evaluation.ptc_roundtrip import roundtrip
+
+    s = get_settings()
+    out = roundtrip(s, s.path(a.plans), a.k, not a.no_data, a.lam, a.only.split(",") if a.only else None)
     print((out / "summary.md").read_text())
     print(f"results in {out}")
     return 0
@@ -599,10 +678,13 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_eval_rules)
 
     p = sub.add_parser("e2e", help="end-to-end evaluation: system vs baselines / ablations")
-    p.add_argument("--part", default="B", choices=["A", "B", "a", "b"])
+    p.add_argument("--part", default="B", choices=["A", "B", "O", "a", "b", "o"],
+                   help="A = in-catalogue KG questions, B = live scenarios, O = out-of-catalogue KG questions "
+                        "(--dataset <ooc file>)")
     p.add_argument("--systems", default="mas,single_agent,llm_only",
                    help="mas, single_agent, llm_only, plain_rag, ffonto (Part A), mas-no_iors, mas-no_verifier, "
-                        "mas-no_crm, mas-no_ialt, mas-no_filter, mas-no_rules")
+                        "mas-no_crm, mas-no_ialt, mas-no_filter, mas-no_rules; NL-to-SPARQL inside the system: "
+                        "mas (hybrid2-trust), mas-t2s_template (tested CQs only), mas-t2s_legacy (KG agent before)")
     p.add_argument("--dataset", help="default: eval/datasets/golden_part{A,B}.jsonl")
     p.add_argument("--split", default="test", choices=["dev", "test", "all"])
     p.add_argument("--limit", type=int, help="number of questions (stratified by question type)")
@@ -679,9 +761,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--source", help="FIRMS sources for --measure-area")
     p.set_defaults(fn=cmd_delay_analysis)
 
+    p = sub.add_parser("ptc-roundtrip", help="PtC stage 1: rebuild the tested CQs from plans (no LLM) and compare rows")
+    p.add_argument("--plans", default="eval/ptc_roundtrip.yaml")
+    p.add_argument("--k", type=int, default=3, help="candidate query graphs per plan")
+    p.add_argument("--no-data", action="store_true", help="schema graph from the ontology only (no data-derived edges)")
+    p.add_argument("--lam", type=float, help="path-prior strength lambda (default 0.5; 0 = uniform weights)")
+    p.add_argument("--only", help="comma-separated CQ ids")
+    p.set_defaults(fn=cmd_ptc_roundtrip)
+
     p = sub.add_parser("t2s-ablation", help="text-to-SPARQL: zero-shot, naive (RAG), plus, plus minus each step")
     p.add_argument("--dataset", default="eval/datasets/golden_partA.jsonl")
-    p.add_argument("--split", default="test", choices=["dev", "test", "all"])
+    p.add_argument("--split", default="test", choices=["dev", "test", "all", "ooc"])
     p.add_argument("--configs", help="subset, e.g. template_retrieval,plus,compact (default: all fifteen)")
     p.add_argument("--model", help="SPARQL model (default: ffonto-v2 SPARQL_MODEL)")
     p.add_argument("--limit", type=int)
@@ -690,9 +780,66 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--hints", type=int, default=3, help="CQ queries shown as examples")
     p.add_argument("--window", type=int, help="context window in tokens (default llm.context_window = 8192)")
     p.add_argument("--share", type=float, help="prompt budget for compact (default t2s.budget_share = 0.35)")
+    p.add_argument("--answerable-only", action="store_true",
+                   help="only questions whose gold answer has values (empty gold answers cannot separate methods)")
     p.add_argument("--allow-small-window", action="store_true",
                    help="run even if Ollama's context window is smaller than --window (results not valid)")
+    p.add_argument("--sample", type=int, help="quick check: N questions, stratified over the gold CQs (fixed seed)")
     p.set_defaults(fn=cmd_t2s_ablation)
+
+    p = sub.add_parser("link-eval", help="PtC linking step alone: are the gold query's terms and names offered?")
+    p.add_argument("--dataset", default="eval/datasets/ooc_dev.jsonl")
+    p.add_argument("--k", type=int, default=8)
+    p.add_argument("--hints", type=int, default=3)
+    p.add_argument("--min-sim", type=float, help="concept-by-meaning threshold (default 0.65, chosen on the dev set)")
+    p.set_defaults(fn=cmd_link_eval)
+
+    p = sub.add_parser("plan-eval", help="PtC planning step alone: why were questions lost? (reads a run's plans)")
+    p.add_argument("run", help="a t2s-ablation run folder on an out-of-catalogue set")
+    p.add_argument("--dataset", default="eval/datasets/ooc_dev.jsonl")
+    p.add_argument("--config", default="ptc")
+    p.set_defaults(fn=cmd_plan_eval)
+
+    p = sub.add_parser("ooc-regold", help="fix count_kind gold in an OOC file: count individuals (sum of count)")
+    p.add_argument("dataset")
+    p.set_defaults(fn=cmd_ooc_regold)
+
+    p = sub.add_parser("step-eval", help="PtC normalise-and-check step alone: replay saved plans rule by rule")
+    p.add_argument("run", help="a t2s-ablation run folder on an out-of-catalogue set")
+    p.add_argument("--dataset", default="eval/datasets/ooc_dev.jsonl")
+    p.add_argument("--config", default="ptc")
+    p.add_argument("--final-plan", action="store_true", help="replay the final (repaired) plan, not the first one")
+    p.set_defaults(fn=cmd_step_eval)
+
+    p = sub.add_parser("t2s-metrics", help="extended NL-to-SPARQL metrics from saved runs: routing, BLEU, token "
+                                           "F1, execution P/R/F1, candidate rank/oracle/selection, validity, cost")
+    p.add_argument("runs", nargs="+", help="one or more t2s-ablation run folders (e.g. the in-catalogue and the "
+                                           "out-of-catalogue run)")
+    p.add_argument("--datasets", nargs="+", required=True, help="the dataset file(s) those runs used")
+    p.add_argument("--no-replay", action="store_true", help="skip the candidate analysis (needs GraphDB)")
+    p.add_argument("--k", type=int, default=5, help="candidates per plan in the candidate analysis")
+    p.set_defaults(fn=cmd_t2s_metrics)
+
+    p = sub.add_parser("gpu-energy", help="run a command while sampling GPU power (nvidia-smi); writes energy.json "
+                                          "into the run folder the command creates")
+    p.add_argument("--interval", type=float, default=0.5, help="seconds between power samples")
+    p.add_argument("--idle", type=float, default=15, help="seconds of idle baseline measured first (0 = none)")
+    p.add_argument("command", nargs=argparse.REMAINDER, help="-- then the command, e.g. -- wfmas t2s-ablation ...")
+    p.set_defaults(fn=cmd_gpu_energy)
+
+    p = sub.add_parser("ooc-build", help="Stage 3: out-of-catalogue candidates + draft gold queries for review")
+    p.add_argument("--out", help="CSV path (default eval/datasets/ooc_candidates_<time>.csv)")
+    p.add_argument("--per-family", type=int, default=6)
+    p.add_argument("--seed", type=int, default=11)
+    p.add_argument("--families", choices=["dev", "new", "all"], default="dev",
+                   help="dev = the 14 design families; all = + 4 never-seen families (use for the final test set)")
+    p.add_argument("--exclude", help="leave out question instances already in this OOC file (e.g. the dev set)")
+    p.set_defaults(fn=cmd_ooc_build)
+
+    p = sub.add_parser("ooc-import", help="Stage 3: kept rows of the reviewed sheet -> eval/datasets/ooc.jsonl")
+    p.add_argument("sheet")
+    p.add_argument("--out")
+    p.set_defaults(fn=cmd_ooc_import)
 
     p = sub.add_parser("e2e-agreement", help="judge vs your grades in human_check.csv (Cohen's kappa)")
     p.add_argument("file")

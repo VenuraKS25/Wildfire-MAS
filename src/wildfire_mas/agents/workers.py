@@ -24,6 +24,8 @@ class Deps:
     catalog: CQCatalog
     core_cqs: dict = field(default_factory=dict)    # FFOnto CQ01-CQ26 (ffonto-v2), id -> {title, focus, ...}
     t2s_catalog: Any = None                          # compact text-to-SPARQL cards (loaded on first use)
+    schema_graph: Any = None                         # Plan-then-Compile schema graph (loaded on first use)
+    value_index: Any = None                          # PtC linking v2: stored names (loaded on first use)
 
 
 def short(v: Any) -> str:
@@ -83,6 +85,18 @@ async def resolve_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLe
             ctx["no_location"] = True
         r.evidence.append(led.add(Evidence(led.new_id("kg"), "kg", " ".join(parts) + ".", "CQL05", step.id,
                                            out.get("rows"), out.get("sparql"))))
+    if lat is None and place and not req.area:
+        from ..live.countries import country_code
+
+        code = country_code(place)
+        if code:                       # a whole country: FIRMS by country code, not one geocoded point
+            ctx.update(area=code, label=f"{place.strip()} (whole country)")
+            r.evidence.append(led.add(Evidence(
+                led.new_id("live"), "live", f"'{place}' is a country: live satellite data are searched for the whole "
+                f"country ({code}); fire weather needs a town or coordinates", "country code", step.id, [])))
+            r.notes.append(f"place '{place}' is a country: area {code}")
+            r.context_updates = dict(ctx)
+            return r
     if lat is None and place:
         g = await d.bus.call("weather.geocode", {"name": place})
         if g["results"]:
@@ -93,8 +107,15 @@ async def resolve_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLe
             r.evidence.append(led.add(Evidence(
                 led.new_id("live"), "live", f"'{place}' resolved to {label} at {lat:.4f}, {lon:.4f}",
                 "Open-Meteo geocoding", step.id, g["results"][:3])))
-        else:
+        else:                          # never answer for the default region when the user named another place
             r.notes.append(f"place '{place}' not found by geocoder")
+            ctx.update(area="unresolved", label=f"'{place}' (not found)", unresolved_place=place)
+            r.evidence.append(led.add(Evidence(
+                led.new_id("live"), "live", f"The place '{place}' could not be located, so no live data were fetched "
+                f"for it (the default region {d.settings.get('region.default_name')} was not used instead). Name a "
+                f"town or city, or give coordinates.", "geocoding", step.id, [])))
+            r.context_updates = dict(ctx)
+            return r
     if lat is None:
         area = req.area or "default"
         default_label = f"{d.settings.get('region.default_name')} (default region)"
@@ -136,7 +157,8 @@ async def live_data_agent(step: PlanStep, req: Request, ctx: dict, led: Evidence
         return r
     if kind == "fwi":
         if ctx.get("lat") is None:
-            r.ok, r.error = False, "FWI needs a point location"
+            r.ok, r.error = False, ("FWI needs a point location" if not ctx.get("area") or ctx["area"] == "default"
+                                    else f"fire weather needs a town or coordinates, not {ctx.get('label')}")
             return r
         f = await d.bus.call("weather.fwi", {"lat": ctx["lat"], "lon": ctx["lon"], "site": ctx.get("site")})
         t = f["today"]
@@ -157,6 +179,9 @@ async def live_data_agent(step: PlanStep, req: Request, ctx: dict, led: Evidence
         return r
 
     days = int(step.params.get("days", 2))
+    if ctx.get("area") == "unresolved":
+        r.ok, r.error = False, f"the place '{ctx.get('unresolved_place')}' could not be located"
+        return r
     if ctx.get("lat") is None:
         out = await d.bus.call("firms.get_hotspots", {"area": ctx.get("area"), "days": days})
         r.evidence.append(led.add(_hotspot_evidence(led, out, step.id, ctx, None)))
@@ -324,10 +349,22 @@ def _cq_params(cq, req: Request, ctx: dict, step: PlanStep) -> dict:
 
 
 async def kg_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLedger, d: Deps) -> StepResult:
+    """NL-to-SPARQL. `t2s.pipeline` (kg/t2s_router.py):
+      hybrid2-trust (default)  the routing evaluated in t2s-ablation: planner's CQ (empty = trusted "nothing"),
+                               PtC with linking v2 when no CQ fits or the CQ listing has the wrong answer shape
+      template                 tested CQs only; no CQ fits -> reported as a data gap (comparison system)
+      legacy                   the agent before this change (t2s.engine; PtC with exemplars, word-only linking)"""
+    from ..kg.t2s_router import pipeline
+
     r = StepResult(step.id, "kg", True)
     cq_id = step.params.get("cq")
+    pl = pipeline(d.settings)
     if cq_id and cq_id not in d.catalog.by_id and cq_id in d.core_cqs:
-        return await _core_cq(cq_id, step, req, ctx, led, d, r)
+        if pl == "legacy" or not step.params.get("question"):
+            # legacy pipeline, or a context CQ the planner adds next to live data (e.g. the record's CQs in a
+            # situational-awareness plan): it does not answer the user's question, so no routing applies
+            return await _core_cq(cq_id, step, req, ctx, led, d, r)
+        return await _core_cq_routed(cq_id, step, req, ctx, led, d, r, shape=pl == "hybrid2-trust")
     if cq_id:
         cq = d.catalog.get(cq_id)
         params = _cq_params(cq, req, ctx, step)
@@ -358,6 +395,16 @@ async def kg_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLedger,
         r.evidence.append(led.add(Evidence(led.new_id("kg"), "kg", summary, cq_id, step.id,
                                            out["rows"], out.get("sparql"))))
         return r
+    if pl == "template":                                  # comparison system: no generation at all
+        r.notes.append("T2S route: no CQ fits (template only)")
+        r.evidence.append(led.add(Evidence(
+            led.new_id("kg"), "kg", "No evidence in the knowledge graph: no tested query covers this question.",
+            "tested queries only (no CQ fits)", step.id, [], None)))
+        return r
+    if pl == "hybrid2-trust":
+        r.notes.append("T2S route: ptc (no CQ fits)")
+        out = await _ptc_run(step, req, ctx, d, r, v2=True)
+        return _ptc_evidence(out, step, led, r)
     engine = str(d.settings.get("t2s.engine", "compact"))
     if engine == "compact":
         r = await _compact_text2sparql(step, req, ctx, led, d, r)
@@ -366,9 +413,138 @@ async def kg_agent(step: PlanStep, req: Request, ctx: dict, led: EvidenceLedger,
         r.ok, r.error = True, None
         r.notes.append("compact generator failed; second chance with ffonto-v2 plus")
         return await _ffonto_text2sparql(step, req, ctx, led, d, r)
+    if engine == "ptc":
+        return await _ptc_text2sparql(step, req, ctx, led, d, r)
     if engine == "ffonto" and d.core_cqs:
         return await _ffonto_text2sparql(step, req, ctx, led, d, r)
     return await _nl_to_sparql(step, req, ctx, led, d, r)
+
+
+def slot_model(llm, settings, slot: str = "sparql") -> tuple[str | None, str | None]:
+    """(provider, model) the MAS uses for a slot: the client's overrides first (e.g. --model), then models.yaml."""
+    try:                                    # LLMClient.spec(slot) = models.yaml slot merged with the run's overrides
+        spec = llm.spec(slot)
+        if isinstance(spec, dict) and spec.get("model"):
+            return spec.get("provider", "ollama"), spec["model"]
+    except Exception:  # noqa: BLE001 - other clients (tests) fall through
+        pass
+    for attr in ("slot_overrides", "slots", "slot_config", "overrides", "config"):
+        conf = getattr(llm, attr, None)
+        if isinstance(conf, dict) and isinstance(conf.get(slot), dict) and conf[slot].get("model"):
+            return conf[slot].get("provider", "ollama"), conf[slot]["model"]
+    conf = ((getattr(settings, "models", None) or {}).get("slots") or {}).get(slot) or {}
+    return conf.get("provider"), conf.get("model")
+
+
+_PLAN_LIBS: dict[str, dict] = {}
+
+
+def _plan_library(path: str, loader) -> dict:
+    if path not in _PLAN_LIBS:
+        _PLAN_LIBS[path] = loader(path)
+    return _PLAN_LIBS[path]
+
+
+async def _ptc_text2sparql(step, req, ctx, led, d: Deps, r: StepResult) -> StepResult:
+    """No CQ fits (legacy pipeline): Plan-then-Compile with plan exemplars and word-only linking."""
+    out = await _ptc_run(step, req, ctx, d, r, v2=False)
+    return _ptc_evidence(out, step, led, r)
+
+
+async def _link_indexes(d: Deps, r: StepResult, prefixes: dict):
+    """Linking version 2 for PtC: concepts by meaning (embedded once per process) and stored names."""
+    from ..kg.linking import ValueIndex
+    from ..kg.t2s_router import concept_index
+
+    base = ((getattr(d.settings, "models", None) or {}).get("providers", {}).get("ollama", {}) or {}).get(
+        "base_url") or "http://localhost:11434"
+    cidx = concept_index(d.t2s_catalog, prefixes, base, str(d.settings.get("ptc.embed_model", "bge-m3")),
+                         float(d.settings.get("ptc.concept_min_sim", 0.65)), log=r.notes.append)
+    if d.value_index is None:
+        try:
+            raw = await d.bus.call("kg.value_index", {})
+        except Exception as e:  # noqa: BLE001 - no value linking; PtC still runs (and says so)
+            raw = {"values": {}, "error": f"{e.__class__.__name__}: {e}"[:200]}
+        if raw.get("error"):
+            r.notes.append(f"value linking unavailable: {raw['error']}")
+        else:
+            d.value_index = ValueIndex(raw.get("values") or {})
+    return cidx, d.value_index
+
+
+async def _ptc_run(step, req, ctx, d: Deps, r: StepResult, v2: bool = True) -> dict:
+    """Plan-then-Compile (kg/ptc_engine.py). The LLM writes a query plan restricted to linked terms, code
+    normalises and checks it, finds the joins, writes the SPARQL, checks the answer, repairs once or abstains.
+    v2 = the configuration evaluated as `ptc` / `hybrid2-trust` (linking v2, no plan exemplars)."""
+    import json as _json
+
+    from ..kg.ptc_engine import client_chat, generate, ollama_chat
+    from ..kg.schema_graph import SchemaGraph
+    from ..kg.t2s_compact import Catalog
+
+    if d.t2s_catalog is None:
+        d.t2s_catalog = Catalog.from_dict(await d.bus.call("kg.schema_catalog", {}))
+    if d.schema_graph is None:
+        raw = await d.bus.call("kg.schema_graph", {})
+        d.schema_graph = (SchemaGraph.from_dict(raw), raw.get("prefixes") or {})
+    g, prefixes = d.schema_graph
+    given = step.params.get("cq_params", {}) or {}
+    gctx = {"record": req.record, "site": ctx.get("site"), "event": given.get("event") or ctx.get("eventCode"),
+            "date": given.get("date")}
+    window = int(d.settings.get("llm.context_window", 8192))
+    share = float(d.settings.get("t2s.budget_share", 0.35))
+    provider, model = slot_model(d.llm, d.settings, "sparql")
+    constrained = bool(d.settings.get("ptc.constrained", True)) and provider in (None, "ollama") and model
+    if constrained:
+        base = ((getattr(d.settings, "models", None) or {}).get("providers", {}).get("ollama", {}) or {}).get(
+            "base_url") or "http://localhost:11434"
+        chat = ollama_chat(base, model, num_ctx=window)
+    else:
+        chat = client_chat(d.llm, "sparql")
+
+    async def run(q):
+        return await d.bus.call("kg.run_sparql", {"query": q})
+
+    hints = step.params.get("hints") or []
+    exemplars = None
+    if not v2 and bool(d.settings.get("ptc.exemplars", True)):   # legacy: tested plans of the retrieved CQs
+        from ..kg.ptc_engine import exemplars_for, load_plan_library
+
+        lib_path = d.settings.root / str(d.settings.get("ptc.plan_library", "eval/ptc_roundtrip.yaml"))
+        exemplars = exemplars_for(hints, _plan_library(str(lib_path), load_plan_library), d.t2s_catalog, n=2)
+    cidx = vidx = None
+    if v2:
+        cidx, vidx = await _link_indexes(d, r, prefixes)
+    out = await generate(step.params.get("question") or req.question, d.t2s_catalog, g, prefixes, chat, run, gctx,
+                         hints=hints, k=int(d.settings.get("ptc.k", 3)), exemplars=exemplars,
+                         context_window=window, budget_share=share,
+                         max_repairs=int(d.settings.get("t2s.max_repairs", 1)),
+                         use_contract=bool(d.settings.get("ptc.contract", True)),
+                         concept_index=cidx, value_index=vidx)
+    st = out.get("prompt_stats") or {}
+    r.notes.append(f"PtC ({out.get('mode_used')}, model {model}, constrained {st.get('constrained')}, linking "
+                   f"{'v2' if v2 else 'v1'}{'' if not v2 or cidx else ' without meaning'}): plan prompt "
+                   f"≈{st.get('est_tokens')} tokens = {st.get('share_of_window', 0):.0%} of {window}; "
+                   f"{len(out.get('attempts', []))} attempt(s)")
+    r.notes.append("PTC " + _json.dumps({"plan": out.get("plan"), "selected_rank": out.get("selected_rank"),
+                                         "abstained": bool(out.get("abstained")),
+                                         "problems": (out.get("problems") or [])[:4]}, ensure_ascii=False)[:1500])
+    return out
+
+
+def _ptc_evidence(out: dict, step, led, r: StepResult,
+                  header: str = "Generated query result (no CQ matched)") -> StepResult:
+    if not out.get("ok"):
+        # abstention is an answer: say what the graph cannot provide, so the writer reports it as a data gap
+        r.evidence.append(led.add(Evidence(
+            led.new_id("kg"), "kg", "No evidence in the knowledge graph: " + out.get("reason", "")[:300],
+            "Plan-then-Compile (abstained)", step.id, {"plan": out.get("plan")}, None)))
+        return r
+    r.evidence.append(led.add(Evidence(
+        led.new_id("kg"), "kg", header + ":\n" +
+        (rows_text(out["rows"]) if out["rows"] else "no matching rows in the knowledge graph"),
+        "Plan-then-Compile", step.id, out["rows"], out.get("sparql"))))
+    return r
 
 
 async def _compact_text2sparql(step, req, ctx, led, d: Deps, r: StepResult) -> StepResult:
@@ -422,7 +598,11 @@ async def _compact_text2sparql(step, req, ctx, led, d: Deps, r: StepResult) -> S
 async def _core_cq(cq_id, step, req, ctx, led, d: Deps, r: StepResult) -> StepResult:
     """FFOnto CQ01-CQ26 via ffonto-v2: tested query narrowed by record / event / site / date.
     IORS for these CQs = drop the narrowest row filter (date, then site) when nothing matches."""
-    meta = d.core_cqs[cq_id]
+    out = await _core_cq_query(cq_id, step, req, ctx, d, r)
+    return _core_cq_evidence(cq_id, out, step, led, d, r)
+
+
+async def _core_cq_query(cq_id, step, req, ctx, d: Deps, r: StepResult) -> dict:
     given = step.params.get("cq_params", {}) or {}
     params = {"record": req.record, "event": given.get("event") or ctx.get("eventCode"),
               "site": given.get("site"), "date": given.get("date")}
@@ -435,6 +615,35 @@ async def _core_cq(cq_id, step, req, ctx, led, d: Deps, r: StepResult) -> StepRe
             out = await d.bus.call("kg.run_cq", {"cq_id": cq_id, "params": params})
             rounds.append(f"without {drop}: {out.get('sufficiency')}")
     r.notes.append("IORS: " + " -> ".join(rounds))
+    return out
+
+
+async def _core_cq_routed(cq_id, step, req, ctx, led, d: Deps, r: StepResult, shape: bool = True) -> StepResult:
+    """hybrid2-trust for a tested FFOnto CQ: its result is the answer (empty = "nothing", trusted), except that a
+    count / average / extreme / threshold question answered by a multi-row listing is tried with PtC first."""
+    from ..kg.t2s_router import has_values, wrong_shape
+
+    out = await _core_cq_query(cq_id, step, req, ctx, d, r)
+    q = step.params.get("question") or req.question
+    if not out.get("ok") and shape:                     # the CQ failed to run: not a trusted "nothing" -> PtC
+        r.notes.append(f"T2S route: ptc (CQ failed: {'; '.join(out.get('errors') or [])[:80]})")
+        return _ptc_evidence(await _ptc_run(step, req, ctx, d, r, v2=True), step, led, r)
+    if out.get("ok") and shape and bool(d.settings.get("ptc.shape_check", True)) and has_values(out.get("rows")) \
+            and wrong_shape(q, out.get("rows")):
+        p = await _ptc_run(step, req, ctx, d, r, v2=True)
+        if p.get("ok") and has_values(p.get("rows")):
+            r.notes.append(f"T2S route: ptc (answer shape: {cq_id} lists {len(out['rows'])} rows for a computed "
+                           f"answer)")
+            return _ptc_evidence(p, step, led, r, "Generated query result (computed answer; the tested query "
+                                                  f"{cq_id} only lists rows)")
+        r.notes.append(f"T2S route: cq (answer shape checked, PtC did not answer; {cq_id} kept)")
+    elif out.get("ok"):
+        r.notes.append("T2S route: " + ("cq" if has_values(out.get("rows")) else "cq (nothing found, trusted)"))
+    return _core_cq_evidence(cq_id, out, step, led, d, r)
+
+
+def _core_cq_evidence(cq_id, out: dict, step, led, d: Deps, r: StepResult) -> StepResult:
+    meta = d.core_cqs[cq_id]
     if not out.get("ok"):
         r.ok, r.error = False, "; ".join(out.get("errors", []))
         return r

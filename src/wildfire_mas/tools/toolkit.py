@@ -252,6 +252,47 @@ class Toolkit:
             self._schema_catalog = out
         return out
 
+    def kg_schema_graph(self, select=None) -> dict:
+        """Schema graph for the Plan-then-Compile fallback (classes, properties, data-derived links, path priors
+        from the tested queries). Built once per process; `select` runs the queries elsewhere (evaluation)."""
+        own = select is None
+        if own and getattr(self, "_schema_graph", None) is not None:
+            return self._schema_graph
+        from ..kg.schema_graph import build_from_store
+
+        reg = {}
+        if self.bridge.configured and self.bridge.available():
+            reg = getattr(self.bridge.qa["cqs"], "REGISTRY", {}) or {}
+        texts = [getattr(c, "query", "") for c in reg.values()] + [c.sparql for c in self.catalog.by_id.values()]
+        g = build_from_store(select or self.store.select, self.ptc_prefixes(), [t for t in texts if t])
+        out = {**g.to_dict(), "prefixes": self.ptc_prefixes(), "stats": g.stats()}
+        if own:
+            self._schema_graph = out
+        return out
+
+    def kg_value_index(self) -> dict:
+        """Stored values of the name / code attributes (siteName, regionName, eventCode, ...) for PtC value
+        linking: {"values": {attribute: [value, ...]}}. Read-only, built once per process."""
+        if getattr(self, "_value_index", None) is not None:
+            return self._value_index
+        from ..kg.linking import ValueIndex
+        from ..kg.schema_graph import SchemaGraph, Shortener
+
+        sg = self.kg_schema_graph()
+        try:
+            vi = ValueIndex.build(self.store.select, SchemaGraph.from_dict(sg), Shortener(sg["prefixes"]))
+            self._value_index = {"values": vi.values}
+        except Exception as e:  # noqa: BLE001 - store offline: no value linking, not cached
+            return {"values": {}, "error": f"{e.__class__.__name__}: {e}"[:200]}
+        return self._value_index
+
+    def ptc_prefixes(self) -> dict:
+        px = {"ffonto": self.s.get("ontology.base", "http://purl.org/ffonto#"),
+              "ffontov": self.s.get("ontology.vocab", "http://purl.org/ffonto/vocab#")}
+        for p, ns in dict(self.guard.default_prefixes).items():
+            px.setdefault(p, ns)
+        return px
+
     def kg_run_cq(self, cq_id: str, params: dict) -> dict:
         if cq_id not in self.catalog.by_id and cq_id in self._core():
             # FFOnto CQ01-CQ26: tested queries from ffonto-v2, narrowed by record / event / site / date
@@ -368,6 +409,8 @@ TOOL_METHODS = {
     "kg.register_site": "kg_register_site",
     "kg.text2sparql": "kg_text2sparql",
     "kg.schema_catalog": "kg_schema_catalog",
+    "kg.schema_graph": "kg_schema_graph",
+    "kg.value_index": "kg_value_index",
     "rag.search": "rag_search",
     "vision.read_figure": "vision_read_figure",
     "vision.scene_graph": "vision_scene_graph",

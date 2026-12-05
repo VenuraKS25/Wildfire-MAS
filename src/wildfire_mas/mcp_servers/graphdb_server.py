@@ -42,6 +42,18 @@ async def text2sparql(question: str, record: str | None = None, hints: list[str]
 
 
 @server.tool()
+async def schema_graph() -> dict:
+    """Schema graph (classes, properties, data-derived links, path priors) for the Plan-then-Compile fallback."""
+    return await in_thread(_tk.kg_schema_graph)
+
+
+@server.tool()
+async def value_index() -> dict:
+    """Stored values of the name / code attributes, for Plan-then-Compile value linking."""
+    return await in_thread(_tk.kg_value_index)
+
+
+@server.tool()
 async def schema_catalog() -> dict:
     """Compact cards of the schema, SKOS concepts and tested queries (for the compact text-to-SPARQL fallback)."""
     return await in_thread(_tk.kg_schema_catalog)

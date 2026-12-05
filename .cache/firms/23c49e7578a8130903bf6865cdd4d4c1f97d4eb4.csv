@@ -1,0 +1,2 @@
+latitude,longitude,brightness,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight,type
+29.7306,76.3298,321.5,1.2,1.1,2026-04-14,941,Aqua,MODIS,60,61.03,310.1,7.7,D,0
